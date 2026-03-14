@@ -1,0 +1,586 @@
+<div class="drawer lg:drawer-open">
+  <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" />
+
+  <div class="drawer-content flex flex-col">
+    <%!-- Topbar --%>
+    <.live_component
+      module={NotifyGateWeb.Components.UI.Topbar}
+      id="topbar"
+      page_title={@page_title}
+      workspace_name={@workspace_name}
+      workspaces={@workspaces}
+      current_workspace_id={@current_workspace_id}
+      current_user_email={@current_user_email}
+      current_user_initials={@current_user_initials}
+    />
+
+    <%!-- Flash Messages --%>
+    <%= if Phoenix.Flash.get(@flash, :info) do %>
+      <div class="p-4">
+        <.flash kind={:info} flash={@flash} />
+      </div>
+    <% end %>
+    <%= if Phoenix.Flash.get(@flash, :error) do %>
+      <div class="p-4">
+        <.flash kind={:error} flash={@flash} />
+      </div>
+    <% end %>
+    <%= if Phoenix.Flash.get(@flash, :warning) do %>
+      <div class="p-4">
+        <.flash kind={:warning} flash={@flash} />
+      </div>
+    <% end %>
+
+    <%!-- Main content --%>
+    <main
+      class="flex-1 p-6 pt-20 flex items-center justify-center"
+      style="background-color: var(--primary)"
+    >
+      <div class="w-full max-w-3xl">
+        <%!-- Welcome Header --%>
+        <div class="text-center mb-10">
+          <h1 class="text-4xl font-bold mb-3" style="color: var(--text-primary)">
+            Welcome to NotifyGate! 🎉
+          </h1>
+          <p class="text-lg max-w-xl mx-auto" style="color: var(--text-secondary)">
+            Let's get you set up in just a few steps. Connect your favorite notification channels and start routing events in minutes.
+          </p>
+        </div>
+
+        <%!-- Progress Indicator --%>
+        <div class="mb-8">
+          <div class="flex justify-between items-center">
+            <%= for step <- 1..4 do %>
+              <div class={[
+                "flex items-center",
+                step < 4 && "flex-1"
+              ]}>
+                <div
+                  class={[
+                    "h-10 w-10 rounded-full flex items-center justify-center font-bold transition-all",
+                    @current_step == step && "ring-4 ring-offset-2 scale-110",
+                    @current_step > step && "bg-green-500 text-white",
+                    @current_step == step && "text-white",
+                    @current_step < step && "bg-gray-300 text-gray-600"
+                  ]}
+                  style={
+                    if @current_step == step do
+                      "background-color: var(--accent); ring-color: var(--accent); ring-opacity: 0.3"
+                    end
+                  }
+                >
+                  <%= if @current_step > step do %>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      class="w-6 h-6"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                  <% else %>
+                    <span>{step}</span>
+                  <% end %>
+                </div>
+                <%= if step < 4 do %>
+                  <div class={[
+                    "h-1 flex-1 mx-2 transition-all",
+                    @current_step > step && "bg-green-500",
+                    @current_step <= step && "bg-gray-300"
+                  ]}>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+
+          <div
+            class="flex justify-between mt-3 text-sm font-medium"
+            style="color: var(--text-secondary)"
+          >
+            <span class="flex-1 text-center">Choose</span>
+            <span class="flex-1 text-center">Configure</span>
+            <span class="flex-1 text-center">Create Rule</span>
+            <span class="text-center" style="width: 40px;">Test</span>
+          </div>
+        </div>
+        <%!-- Wizard Content Card --%>
+        <div class="card rounded-2xl p-8">
+          <%!-- Step 1: Choose Connector Type --%>
+          <%= if @current_step == 1 do %>
+            <div class="text-center mb-6">
+              <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary)">
+                Choose Your Notification Channel
+              </h2>
+              <p class="text-lg" style="color: var(--text-secondary)">
+                Select where you'd like to receive notifications
+              </p>
+            </div>
+
+            <div class="grid grid-cols-3 md:grid-cols-4 gap-3 mb-6">
+              <%= for {type, name, icon} <- [
+                {"slack", "Slack", "/images/slack.svg"},
+                {"discord", "Discord", "/images/discord.svg"},
+                {"teams", "Teams", "/images/teams.svg"},
+                {"telegram", "Telegram", "/images/telegram.svg"},
+                {"email", "Email", "/images/email.svg"},
+                {"feishu", "Feishu", "/images/feishu.svg"},
+                {"webhook", "Webhook", "/images/webhook.svg"}
+              ] do %>
+                <button
+                  phx-click="select_connector_type"
+                  phx-value-type={type}
+                  class={[
+                    "p-4 rounded-lg border-2 transition-all hover:scale-105 hover:shadow-lg",
+                    @selected_connector_type == type && "border-blue-500 shadow-md",
+                    @selected_connector_type != type && "border-gray-200"
+                  ]}
+                  style={
+                    if @selected_connector_type == type do
+                      "background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(37, 99, 235, 0.05) 100%)"
+                    else
+                      "background-color: var(--secondary)"
+                    end
+                  }
+                >
+                  <img src={icon} alt={name} class="w-10 h-10 mx-auto mb-2" />
+                  <div class="font-semibold text-sm" style="color: var(--text-primary)">
+                    {name}
+                  </div>
+                </button>
+              <% end %>
+            </div>
+
+            <div class="text-center mt-8">
+              <button
+                phx-click="skip_wizard"
+                class="text-sm transition-colors"
+                style="color: var(--text-secondary)"
+              >
+                Skip setup for now
+              </button>
+            </div>
+          <% end %>
+          <%!-- Step 2: Configure Connector (Simplified) --%>
+          <%= if @current_step == 2 do %>
+            <div class="mb-6">
+              <button
+                phx-click="back_to_step_1"
+                class="flex items-center gap-2 mb-4 transition-colors"
+                style="color: var(--text-secondary)"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  class="w-5 h-5"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                Back
+              </button>
+
+              <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary)">
+                Configure Your {String.capitalize(@selected_connector_type || "")} Connector
+              </h2>
+              <p class="text-lg" style="color: var(--text-secondary)">
+                Enter your connector details to start receiving notifications
+              </p>
+            </div>
+
+            <.form for={@connector_form} phx-submit="create_connector" class="space-y-5">
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text font-medium" style="color: var(--text-primary)">
+                    Connector Name
+                  </span>
+                </label>
+                <.input
+                  field={@connector_form[:name]}
+                  type="text"
+                  placeholder="e.g., Team Notifications"
+                  required
+                  class="input input-bordered w-full"
+                />
+              </div>
+              <%= if @selected_connector_type in ["slack", "discord", "teams", "feishu", "webhook"] do %>
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium" style="color: var(--text-primary)">
+                      Webhook URL
+                    </span>
+                  </label>
+                  <.input
+                    field={
+                      @connector_form[
+                        String.to_atom("#{@selected_connector_type}_webhook_url")
+                      ]
+                    }
+                    type="url"
+                    placeholder={
+                      case @selected_connector_type do
+                        "slack" -> "https://hooks.slack.com/services/..."
+                        "discord" -> "https://discord.com/api/webhooks/..."
+                        "teams" -> "https://outlook.office.com/webhook/..."
+                        "feishu" -> "https://open.feishu.cn/open-apis/bot/v2/hook/..."
+                        "webhook" -> "https://api.yourapp.com/webhooks/notify"
+                        _ -> "https://..."
+                      end
+                    }
+                    required
+                    class="input input-bordered w-full font-mono"
+                  />
+                  <label class="label">
+                    <span class="label-text-alt" style="color: var(--text-secondary)">
+                      <%= case @selected_connector_type do %>
+                        <% "slack" -> %>
+                          Get this from Slack → Apps → Incoming Webhooks
+                        <% "discord" -> %>
+                          Get this from Discord → Server Settings → Integrations → Webhooks
+                        <% "teams" -> %>
+                          Get this from Teams → Channel → Connectors → Incoming Webhook
+                        <% "feishu" -> %>
+                          Get this from Feishu → Bot Settings → Webhook URL
+                        <% "webhook" -> %>
+                          Enter your custom webhook endpoint URL
+                        <% _ -> %>
+                          Enter your webhook URL
+                      <% end %>
+                    </span>
+                  </label>
+                </div>
+              <% end %>
+              <%= if @selected_connector_type == "telegram" do %>
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium" style="color: var(--text-primary)">
+                      Bot Token
+                    </span>
+                  </label>
+                  <.input
+                    field={@connector_form[:telegram_bot_token]}
+                    type="text"
+                    placeholder="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
+                    required
+                    class="input input-bordered w-full font-mono"
+                  />
+                  <label class="label">
+                    <span class="label-text-alt" style="color: var(--text-secondary)">
+                      Create a bot with @BotFather and get the token
+                    </span>
+                  </label>
+                </div>
+
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium" style="color: var(--text-primary)">
+                      Chat ID
+                    </span>
+                  </label>
+                  <.input
+                    field={@connector_form[:telegram_chat_id]}
+                    type="text"
+                    placeholder="-1001234567890"
+                    required
+                    class="input input-bordered w-full font-mono"
+                  />
+                  <label class="label">
+                    <span class="label-text-alt" style="color: var(--text-secondary)">
+                      Chat ID for group/channel (use @userinfobot to get it)
+                    </span>
+                  </label>
+                </div>
+              <% end %>
+              <%= if @selected_connector_type == "email" do %>
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="form-control">
+                    <label class="label">
+                      <span class="label-text font-medium" style="color: var(--text-primary)">
+                        From Email
+                      </span>
+                    </label>
+                    <.input
+                      field={@connector_form[:email_from]}
+                      type="email"
+                      placeholder="alerts@yourapp.com"
+                      required
+                      class="input input-bordered w-full"
+                    />
+                  </div>
+
+                  <div class="form-control">
+                    <label class="label">
+                      <span class="label-text font-medium" style="color: var(--text-primary)">
+                        To Email(s)
+                      </span>
+                    </label>
+                    <.input
+                      field={@connector_form[:email_to]}
+                      type="text"
+                      placeholder="team@yourapp.com, dev@yourapp.com"
+                      required
+                      class="input input-bordered w-full"
+                    />
+                    <label class="label">
+                      <span class="label-text-alt" style="color: var(--text-secondary)">
+                        Comma separated
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              <% end %>
+
+              <button
+                type="submit"
+                class="w-full px-6 py-3 rounded-xl font-semibold text-lg transition-all hover:scale-[1.02]"
+                style="background-color: var(--accent); color: var(--text-primary)"
+              >
+                Create Connector
+              </button>
+            </.form>
+
+            <div class="text-center mt-6">
+              <button
+                phx-click="skip_wizard"
+                class="text-sm transition-colors"
+                style="color: var(--text-secondary)"
+              >
+                Skip setup for now
+              </button>
+            </div>
+          <% end %>
+          <%!-- Step 3: Auto-Create Rule --%>
+          <%= if @current_step == 3 do %>
+            <div class="text-center">
+              <div
+                class="h-20 w-20 rounded-full flex items-center justify-center mx-auto mb-6"
+                style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(16, 185, 129, 0.2) 100%);"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  class="w-12 h-12 text-green-500"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+
+              <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary)">
+                Connector Created Successfully!
+              </h2>
+              <p class="text-lg mb-8" style="color: var(--text-secondary)">
+                Now let's create a routing rule to send events to your connector
+              </p>
+
+              <button
+                phx-click="create_default_rule"
+                class="px-8 py-3 rounded-xl font-semibold text-lg transition-all hover:scale-105 mb-4"
+                style="background-color: var(--accent); color: var(--text-primary)"
+              >
+                Create Routing Rule
+              </button>
+
+              <div
+                class="mt-6 p-4 rounded-lg text-sm text-left"
+                style="background-color: var(--secondary)"
+              >
+                <p class="font-semibold mb-2" style="color: var(--text-primary)">
+                  What will this rule do?
+                </p>
+                <ul class="space-y-1" style="color: var(--text-secondary)">
+                  <li>✓ Route <strong>all events</strong> to your connector</li>
+                  <li>✓ Active <strong>24/7</strong> in all timezones</li>
+                  <li>✓ You can customize it later</li>
+                </ul>
+              </div>
+            </div>
+          <% end %>
+          <%!-- Step 4: Test Notification --%>
+          <%= if @current_step == 4 do %>
+            <div class="text-center">
+              <div
+                class="h-20 w-20 rounded-full flex items-center justify-center mx-auto mb-6"
+                style="background: linear-gradient(135deg, rgba(147, 51, 234, 0.2) 0%, rgba(168, 85, 247, 0.2) 100%);"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  class="w-12 h-12 text-purple-500"
+                >
+                  <path d="M5.85 3.5a.75.75 0 00-1.117-1 9.719 9.719 0 00-2.348 4.876.75.75 0 001.479.248A8.219 8.219 0 015.85 3.5zM19.267 2.5a.75.75 0 10-1.118 1 8.22 8.22 0 011.987 4.124.75.75 0 001.48-.248A9.72 9.72 0 0019.266 2.5z" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M12 2.25A6.75 6.75 0 005.25 9v.75a8.217 8.217 0 01-2.119 5.52.75.75 0 00.298 1.206c1.544.57 3.16.99 4.831 1.243a3.75 3.75 0 107.48 0 24.583 24.583 0 004.83-1.244.75.75 0 00.298-1.205 8.217 8.217 0 01-2.118-5.52V9A6.75 6.75 0 0012 2.25zM9.75 18c0-.034 0-.067.002-.1a25.05 25.05 0 004.496 0l.002.1a2.25 2.25 0 11-4.5 0z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+
+              <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary)">
+                You're All Set! 🎉
+              </h2>
+              <p class="text-lg mb-8" style="color: var(--text-secondary)">
+                Send a test notification to verify everything is working
+              </p>
+              <%= if @test_result == :success do %>
+                <div
+                  class="alert mb-6"
+                  style="background-color: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3)"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    class="w-6 h-6 text-green-500"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  <div>
+                    <div class="font-semibold text-green-700">Test notification sent!</div>
+                    <div class="text-sm text-green-600">
+                      Check your {@selected_connector_type} channel
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+              <%= if @test_result == :error do %>
+                <div
+                  class="alert mb-6"
+                  style="background-color: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3)"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    class="w-6 h-6 text-red-500"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  <div>
+                    <div class="font-semibold text-red-700">Test failed</div>
+                    <div class="text-sm text-red-600">
+                      Please try again or check your connector settings
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+
+              <div class="flex gap-4 justify-center mb-8">
+                <button
+                  phx-click="send_test_event"
+                  class="px-8 py-3 rounded-xl font-semibold text-lg transition-all hover:scale-105"
+                  style="background-color: var(--accent); color: var(--text-primary)"
+                >
+                  Send Test Notification
+                </button>
+              </div>
+
+              <div
+                class="p-5 rounded-lg text-sm text-left"
+                style="background-color: var(--secondary)"
+              >
+                <p class="font-semibold mb-4" style="color: var(--text-primary)">
+                  Ready to integrate? Choose your method:
+                </p>
+                <div class="space-y-4">
+                  <div class="flex items-start gap-3">
+                    <span class="text-2xl">🔑</span>
+                    <div class="flex-1">
+                      <p class="font-medium mb-1" style="color: var(--text-primary)">
+                        API Key
+                      </p>
+                      <p class="text-xs mb-2" style="color: var(--text-secondary)">
+                        Send events programmatically from your application code
+                      </p>
+                      <.link
+                        navigate={~p"/dashboard/api-keys"}
+                        class="inline-block px-4 py-2 rounded-lg font-medium text-sm transition-all hover:scale-105"
+                        style="background-color: var(--accent); color: var(--text-primary)"
+                      >
+                        Create API Key
+                      </.link>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-3">
+                    <span class="text-2xl">🔗</span>
+                    <div class="flex-1">
+                      <p class="font-medium mb-1" style="color: var(--text-primary)">
+                        Webhook
+                      </p>
+                      <p class="text-xs mb-2" style="color: var(--text-secondary)">
+                        Receive events from external services via HTTP webhooks
+                      </p>
+                      <.link
+                        navigate={~p"/dashboard/webhooks"}
+                        class="inline-block px-4 py-2 rounded-lg font-medium text-sm transition-all hover:scale-105"
+                        style="background-color: var(--accent); color: var(--text-primary)"
+                      >
+                        Create Webhook
+                      </.link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="mt-6 p-4 rounded-lg text-sm text-left"
+                style="background-color: var(--secondary)"
+              >
+                <p class="font-semibold mb-3" style="color: var(--text-primary)">
+                  Next Steps:
+                </p>
+                <ul class="space-y-2" style="color: var(--text-secondary)">
+                  <li class="flex items-start gap-2">
+                    <span class="text-lg">📝</span>
+                    <span>Create more connectors for different channels</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-lg">⚙️</span>
+                    <span>Customize rules with conditions and schedules</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-lg">🎨</span>
+                    <span>Design message templates for better formatting</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </main>
+  </div>
+  <%!-- Sidebar --%>
+  <.live_component
+    module={NotifyGateWeb.Components.UI.Sidebar}
+    id="sidebar"
+    active_path={@active_path}
+    workspace_name={@workspace_name}
+    workspaces={@workspaces}
+    current_workspace_id={@current_workspace_id}
+    current_user_email={@current_user_email}
+    current_user_initials={@current_user_initials}
+  />
+</div>

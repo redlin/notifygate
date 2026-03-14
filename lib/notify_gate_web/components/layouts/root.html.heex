@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    {Application.get_env(:live_debugger, :live_debugger_tags)}
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+
+    <%!-- SEO Meta Tags --%>
+    <meta
+      name="description"
+      content="Smart notification routing platform with multi-channel delivery (Slack, Discord, Email, Webhook, Teams, Telegram). Rule-based filtering, scheduling, throttling, and escalation for your alerts and events."
+    />
+    <meta
+      name="keywords"
+      content="notification router, alert management, event routing, Slack integration, Discord webhooks, email alerts, notification rules, alert aggregation, message throttling, escalation management"
+    />
+    <meta name="author" content="NotifyGate" />
+    <meta name="robots" content="index, follow" />
+
+    <%!-- Open Graph / Social Media Tags --%>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NotifyGate" />
+    <meta property="og:title" content="NotifyGate - Smart Notification Routing Platform" />
+    <meta
+      property="og:description"
+      content="Route, filter, and manage notifications across Slack, Discord, Email, Webhook, and more. Rule-based routing with scheduling, throttling, and escalation."
+    />
+    <meta property="og:url" content={NotifyGateWeb.Endpoint.url()} />
+    <meta property="og:image" content={url(~p"/images/og/default-og.png")} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <%!-- Twitter Card Tags --%>
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NotifyGate - Smart Notification Routing Platform" />
+    <meta
+      name="twitter:description"
+      content="Route, filter, and manage notifications across Slack, Discord, Email, Webhook, and more. Rule-based routing with scheduling, throttling, and escalation."
+    />
+    <meta name="twitter:image" content={url(~p"/images/og/default-og.png")} />
+    <.live_title default="NotifyGate" suffix=" · Notification Router">
+      {assigns[:page_title]}
+    </.live_title>
+
+    <%!-- Favicon and App Manifest --%>
+    <link rel="icon" type="image/svg+xml" href={~p"/images/logo.svg"} />
+    <link rel="apple-touch-icon" href={~p"/images/logo.svg"} />
+    <meta name="theme-color" content="#3b82f6" />
+
+    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js">
+    </script>
+    <%!-- JSON-LD Structured Data --%>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "NotifyGate",
+        "applicationCategory": "BusinessApplication",
+        "description": "Smart notification routing platform with multi-channel delivery (Slack, Discord, Email, Webhook, Teams, Telegram). Rule-based filtering, scheduling, throttling, and escalation for your alerts and events.",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Multi-channel notification routing (Slack, Discord, Email, Webhook, Teams, Telegram, Feishu, Push)",
+          "Rule-based event filtering and matching",
+          "Scheduling with silence windows and active hours",
+          "Message throttling and deduplication",
+          "Alert escalation workflows",
+          "Real-time dashboard and analytics",
+          "Template-based message formatting",
+          "API access with MCP server integration"
+        ]
+      }
+    </script>
+
+    <script>
+      (() => {
+        const setTheme = (theme) => {
+          if (theme === "system") {
+            localStorage.removeItem("phx:theme");
+            document.documentElement.removeAttribute("data-theme");
+          } else {
+            localStorage.setItem("phx:theme", theme);
+            document.documentElement.setAttribute("data-theme", theme);
+          }
+        };
+        if (!document.documentElement.hasAttribute("data-theme")) {
+          setTheme(localStorage.getItem("phx:theme") || "dark");
+        }
+        window.addEventListener("storage", (e) => e.key === "phx:theme" && setTheme(e.newValue || "system"));
+
+        window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));
+      })();
+    </script>
+  </head>
+  <body>
+    {@inner_content}
+  </body>
+</html>

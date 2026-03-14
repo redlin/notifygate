@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NotifyGate 规则配置</title>
+  <style>
+    :root{
+      --bg:#0b0f14;--panel:#0f1621;--muted:#1a2433;--card:#121b29;--text:#e6edf3;--sub:#9fb0c3;--brand:#61dafb;--ok:#22c55e;--warn:#f59e0b;--danger:#ef4444;--border:#213047;--chip:#1f2a3a;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,#0b0f14 0%,#0a121c 100%);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji"}
+    .app{max-width:1200px;margin:0 auto;padding:24px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .title{display:flex;align-items:center;gap:12px}
+    .title h1{font-size:20px;margin:0}
+    .pill{padding:6px 10px;border:1px solid var(--border);background:var(--panel);border-radius:999px;color:var(--sub)}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+    button,.btn{border:1px solid var(--border);background:linear-gradient(180deg,#0f1723,#0b131e);color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+    button:hover{border-color:#36547a}
+    .btn-primary{background:linear-gradient(180deg,#16324a,#0c2033);border-color:#2b4c70;color:var(--text)}
+    .btn-danger{border-color:#5d2a2a;background:linear-gradient(180deg,#311516,#200c0d)}
+    .grid{display:grid;grid-template-columns:320px 1fr;gap:16px}
+    .left,.right{min-height:70vh}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+    .card h3{margin:0;padding:12px 14px;border-bottom:1px solid var(--border);font-size:14px;color:#cfe3f6}
+    .list{padding:8px}
+    .rule{border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;margin:8px 0;position:relative}
+    .drag{width:18px;height:18px;border-radius:6px;background:var(--chip);border:1px dashed #3b536e;display:flex;align-items:center;justify-content:center;color:#6a88aa;cursor:grab}
+    .rule-main{flex:1;min-width:0}
+    .rule-title{display:flex;gap:8px;align-items:center}
+    .rule-title strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:420px}
+    .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+    .chip{background:var(--chip);border:1px solid var(--border);padding:3px 8px;border-radius:999px;color:#b8c9da;font-size:12px}
+    .rule-actions{display:flex;gap:6px}
+    .toggle{position:relative;width:38px;height:22px;background:#243245;border-radius:999px;border:1px solid var(--border);cursor:pointer}
+    .toggle input{display:none}
+    .toggle .dot{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#6a88aa;transition:all .18s}
+    .toggle input:checked + .dot{left:18px;background:var(--ok)}
+    .search{display:flex;gap:8px;padding:10px}
+    .search input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0c1520;color:var(--text)}
+
+    /* Editor Drawer */
+    .drawer{position:fixed;top:0;right:0;bottom:0;width:720px;max-width:100vw;background:#0b121b;border-left:1px solid var(--border);transform:translateX(100%);transition:transform .2s ease;display:flex;flex-direction:column;z-index:10}
+    .drawer.open{transform:translateX(0)}
+    .drawer header{padding:14px;border-bottom:1px solid var(--border)}
+    .drawer .content{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{font-size:12px;color:#b8c9da;margin-bottom:4px;display:block}
+    input[type=text],input[type=number],select,textarea{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:#0c1520;color:var(--text)}
+    textarea{min-height:88px}
+    .inline{display:flex;gap:8px;align-items:center}
+    .section{border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:12px}
+    .section h4{margin:0 0 8px 0;color:#d8e7f7}
+    .mini{font-size:12px;color:var(--sub)}
+    .tabbar{display:flex;gap:6px;border-bottom:1px solid var(--border);padding:0 16px;background:#0c1520}
+    .tabbar button{border-radius:8px 8px 0 0;border-bottom:none}
+    .tabs{display:none}
+    .tabs.active{display:block}
+    .kv{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+    .kv .remove{padding:6px}
+
+    .footer{display:flex;justify-content:space-between;gap:8px;padding:12px;border-top:1px solid var(--border);background:#0c1520}
+    .json{white-space:pre-wrap;background:#0b1218;border:1px solid var(--border);padding:10px;border-radius:10px;max-height:240px;overflow:auto}
+
+    /* badge colors */
+    .b-ok{background:rgba(34,197,94,.12);border-color:#285b3a;color:#7fe3a4}
+    .b-warn{background:rgba(245,158,11,.12);border-color:#6a4c1a;color:#f7c879}
+    .b-danger{background:rgba(239,68,68,.12);border-color:#6a2a2a;color:#ff9f9f}
+
+    /* drag hint */
+    .placeholder{border:2px dashed #36547a;border-radius:12px;height:56px;margin:8px}
+
+    @media (max-width:980px){
+      .grid{grid-template-columns:1fr}
+      .row{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title">
+        <div style="width:28px;height:28px;border-radius:8px;background:radial-gradient(120% 120% at 0% 0%,#62ffe7,#5ba8ff 60%,#6e7bf8);border:1px solid #294569"></div>
+        <h1>NotifyGate 规则配置</h1>
+        <span class="pill">可视化 · 可拖拽排序 · 本地保存</span>
+      </div>
+      <div class="toolbar">
+        <button id="btnAdd" class="btn-primary">＋ 新建规则</button>
+        <button id="btnExport">导出 JSON</button>
+        <button id="btnImport">导入 JSON</button>
+        <button id="btnReset" class="btn-danger">清空</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="left card">
+        <h3>规则列表（拖动左侧方块调整优先级，越上优先级越高）</h3>
+        <div class="search">
+          <input id="search" placeholder="搜索规则名 / 项目 / 模块 / 渠道 / 标签" />
+        </div>
+        <div id="ruleList" class="list"></div>
+      </div>
+
+      <div class="right card">
+        <h3>快速预览</h3>
+        <div style="padding:12px">
+          <div class="json" id="preview"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Editor -->
+  <div class="drawer" id="drawer">
+    <header>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;width:100%">
+        <div class="inline">
+          <button id="drawerClose">← 返回</button>
+          <div class="pill" id="ruleIdTip">新建规则</div>
+        </div>
+        <div class="inline">
+          <label class="inline mini" style="gap:6px">启用
+            <span class="toggle"><input id="f_enabled" type="checkbox" checked /><span class="dot"></span></span>
+          </label>
+          <button id="btnSave" class="btn-primary">保存</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabbar">
+      <button class="btn tabbtn" data-tab="tab-basic">基础</button>
+      <button class="btn tabbtn" data-tab="tab-match">条件</button>
+      <button class="btn tabbtn" data-tab="tab-actions">动作</button>
+      <button class="btn tabbtn" data-tab="tab-schedule">计划</button>
+      <button class="btn tabbtn" data-tab="tab-review">预览</button>
+    </div>
+
+    <div class="content">
+      <section id="tab-basic" class="tabs active">
+        <div class="section">
+          <h4>基础信息</h4>
+          <div class="row">
+            <div>
+              <label>规则名称</label>
+              <input id="f_name" type="text" placeholder="如：Prod/Payments Error → Feishu+Slack" />
+            </div>
+            <div>
+              <label>优先级（根据列表顺序自动设置）</label>
+              <input id="f_priority" type="number" disabled />
+            </div>
+          </div>
+        </div>
+        <div class="section">
+          <h4>作用域 Scope</h4>
+          <div class="row">
+            <div>
+              <label>Project（可空=全部）</label>
+              <input id="s_project" type="text" placeholder="handmall" />
+            </div>
+            <div>
+              <label>Module（可空=全部）</label>
+              <input id="s_module" type="text" placeholder="payments" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-match" class="tabs">
+        <div class="section">
+          <h4>匹配条件</h4>
+          <div class="row">
+            <div>
+              <label>Level（多选，逗号分隔）</label>
+              <input id="m_level" type="text" placeholder="warn,error,critical" />
+            </div>
+            <div>
+              <label>Environment（多选）</label>
+              <input id="m_env" type="text" placeholder="prod,staging" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Tags Any（至少命中一个）</label>
+              <input id="m_tags_any" type="text" placeholder="plutu,checkout" />
+            </div>
+            <div>
+              <label>Tags All（全部命中）</label>
+              <input id="m_tags_all" type="text" placeholder="payment" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Event Key（多选）</label>
+              <input id="m_event_key" type="text" placeholder="payment.charge_failed" />
+            </div>
+            <div>
+              <label>Dedup Key 前缀</label>
+              <input id="m_dedup_prefix" type="text" placeholder="order:" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Title 正则</label>
+              <input id="m_title_regex" type="text" placeholder="支付失败|charge failed" />
+            </div>
+            <div>
+              <label>Metadata 匹配（key=value; 用分号分隔多组）</label>
+              <input id="m_meta" type="text" placeholder="gateway=plutu;country=LY" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-actions" class="tabs">
+        <div class="section">
+          <h4>动作列表</h4>
+          <div class="inline" style="justify-content:space-between">
+            <div class="mini">按顺序执行。可添加：限流、静默、路由、升级、变更级别/标签</div>
+            <div>
+              <select id="actionKind">
+                <option value="throttle">throttle（限流）</option>
+                <option value="mute">mute（静默）</option>
+                <option value="route">route（发送到渠道）</option>
+                <option value="escalate">escalate（升级）</option>
+                <option value="transform">transform（修改级别/标签）</option>
+              </select>
+              <button id="btnAddAction">添加动作</button>
+            </div>
+          </div>
+          <div id="actions"></div>
+        </div>
+      </section>
+
+      <section id="tab-schedule" class="tabs">
+        <div class="section">
+          <h4>计划 / 静默窗口</h4>
+          <div class="row">
+            <div>
+              <label>时区</label>
+              <input id="sch_tz" type="text" value="Europe/Berlin" />
+            </div>
+            <div>
+              <label>仅在这些小时生效（0-23，逗号分隔，可空）</label>
+              <input id="sch_hours" type="text" placeholder="8,9,10,11,12,13,14,15,16,17" />
+            </div>
+          </div>
+          <div class="section" style="margin-top:10px">
+            <h4>静默定义</h4>
+            <div id="silences"></div>
+            <div style="margin-top:8px">
+              <select id="silenceType">
+                <option value="cron">Cron 静默（如 0 0 * * SUN）</option>
+                <option value="range">时间段静默（ISO起止）</option>
+              </select>
+              <button id="btnAddSilence">添加静默</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-review" class="tabs">
+        <div class="section">
+          <h4>规则 JSON</h4>
+          <div class="json" id="ruleJson"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">
+      <div class="mini">更改会保存到浏览器 LocalStorage；导出后可提交到后端。</div>
+      <div>
+        <button id="btnDelete" class="btn-danger">删除规则</button>
+        <button id="btnSave2" class="btn-primary">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="filePicker" accept="application/json" style="display:none" />
+
+  <script>
+    // ---------- State ----------
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const LS_KEY = 'ng_rules_v1';
+    let rules = load() || demoRules();
+    let editingId = null; // current rule id
+
+    function uid(){ // short uuid-ish
+      return 'r_' + Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-4);
+    }
+
+    function save(){ localStorage.setItem(LS_KEY, JSON.stringify(rules)); render(); }
+    function load(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){ return null; } }
+
+    function demoRules(){
+      return [
+        { id: uid(), name:'global critical', is_enabled:true, priority:1,
+          scope:{}, match:{ level:['critical'] }, schedule:{active:true, timezone:'Europe/Berlin'},
+          actions:[ {type:'route', channels:[{kind:'email', to:['oncall@x.com'], subject:'CRITICAL {{project}}/{{module}}: {{title}}', template_id:'tpl_email'}]}, {type:'escalate', after_seconds:900, to:[{kind:'feishu', channel_id:'ou_manager'}]} ]
+        },
+        { id: uid(), name:'prod/payments errors → Feishu+Slack', is_enabled:true, priority:10,
+          scope:{project:'handmall', module:'payments'}, match:{ level:['error','critical'], environment:['prod'], tags_any:['plutu','checkout'] }, schedule:{active:true, timezone:'Europe/Berlin'},
+          actions:[ {type:'throttle', key:'event_key', window_seconds:300, burst:3, aggregate_note_every:60}, {type:'route', channels:[{kind:'feishu', channel_id:'ou_ops', template_id:'tpl_incident'},{kind:'slack', channel_id:'COPS', template_id:'tpl_short'}]} ]
+        },
+        { id: uid(), name:'inventory low night mute', is_enabled:true, priority:20,
+          scope:{project:'handmall', module:'inventory'}, match:{ event_key:['inventory.low_stock'] }, schedule:{active:true, timezone:'Europe/Berlin', silence_windows:[{cron:'0 0 * * *', duration_minutes:420}]},
+          actions:[ {type:'mute', reason:'night maintenance window'} ]
+        }
+      ];
+    }
+
+    // ---------- Render List ----------
+    function render(){
+      // normalize priority by order
+      rules.forEach((r,i)=> r.priority = i+1);
+      const q = ($('#search').value||'').toLowerCase();
+      const list = $('#ruleList');
+      list.innerHTML = '';
+
+      const filtered = rules.filter(r => {
+        const hay = [r.name, r.scope?.project, r.scope?.module, ...summarizeActions(r)].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      filtered.forEach(r => list.appendChild(renderRuleItem(r)));
+      $('#preview').textContent = JSON.stringify(rules, null, 2);
+    }
+
+    function summarizeActions(r){
+      return (r.actions||[]).map(a=>{
+        if(a.type==='route') return (a.channels||[]).map(c=>c.kind+':' + (c.channel_id||c.to||c.topic||'')).join(' ');
+        if(a.type==='throttle') return [`throttle ${a.key||'fingerprint'} ${a.window_seconds||60}s/${a.burst||1}`];
+        if(a.type==='mute') return ['mute'];
+        if(a.type==='escalate') return ['escalate'];
+        if(a.type==='transform') return ['transform'];
+        return [a.type];
+      }).flat();
+    }
+
+    function renderRuleItem(r){
+      const el = document.createElement('div');
+      el.className = 'rule';
+      el.draggable = true;
+      el.dataset.id = r.id;
+
+      el.innerHTML = `
+        <div class="drag" title="拖动排序">≡</div>
+        <div class="rule-main">
+          <div class="rule-title"><strong>${escapeHtml(r.name||'未命名')}</strong>
+            ${r.is_enabled? '<span class="chip b-ok">启用</span>':'<span class="chip b-danger">停用</span>'}
+            <span class="chip">#${r.priority}</span>
+          </div>
+          <div class="chips">
+            ${chip(r.scope?.project?`project:${r.scope.project}`:'all')}
+            ${chip(r.scope?.module?`module:${r.scope.module}`:'all')}
+            ${(r.match?.level||[]).map(l=>chip('level:'+l)).join('')}
+            ${(r.match?.tags_any||[]).map(t=>chip('tag-any:'+t)).join('')}
+            ${(r.match?.event_key||[]).map(t=>chip('event:'+t)).join('')}
+            ${summarizeActions(r).map(x=>chip(x)).join('')}
+          </div>
+        </div>
+        <div class="rule-actions">
+          <label class="toggle"><input type="checkbox" ${r.is_enabled?'checked':''} data-act="toggle"/><span class="dot"></span></label>
+          <button data-act="edit">编辑</button>
+          <button data-act="dup">复制</button>
+          <button data-act="del" class="btn-danger">删除</button>
+        </div>`;
+
+      // drag handlers
+      el.addEventListener('dragstart', e=>{
+        e.dataTransfer.setData('text/plain', r.id);
+        e.dataTransfer.effectAllowed = 'move';
+        el.classList.add('dragging');
+      });
+      el.addEventListener('dragend', ()=> el.classList.remove('dragging'));
+
+      // list accepts drop
+      $('#ruleList').addEventListener('dragover', e=>{
+        e.preventDefault();
+        const dragging = $('.rule.dragging');
+        if(!dragging) return;
+        const after = getDragAfterElement($('#ruleList'), e.clientY);
+        if(after == null){ $('#ruleList').appendChild(dragging); }
+        else { $('#ruleList').insertBefore(dragging, after); }
+      });
+      $('#ruleList').addEventListener('drop', ()=>{
+        // recompute order according to DOM
+        const ids = $$('#ruleList .rule').map(x=>x.dataset.id);
+        rules.sort((a,b)=> ids.indexOf(a.id) - ids.indexOf(b.id));
+        save();
+      });
+
+      el.addEventListener('click', e=>{
+        const act = e.target?.dataset?.act;
+        if(!act) return;
+        if(act==='toggle'){ r.is_enabled = !r.is_enabled; save(); }
+        if(act==='edit'){ openEditor(r.id); }
+        if(act==='dup'){ const c = structuredClone(r); c.id = uid(); c.name = c.name + ' (copy)'; rules.splice(rules.indexOf(r)+1,0,c); save(); }
+        if(act==='del'){ if(confirm('删除该规则？')){ rules = rules.filter(x=>x.id!==r.id); save(); } }
+      });
+
+      return el;
+    }
+
+    function chip(t){ return `<span class="chip">${escapeHtml(String(t))}</span>` }
+
+    function getDragAfterElement(container, y){
+      const els = [...container.querySelectorAll('.rule:not(.dragging)')];
+      return els.reduce((closest, child)=>{
+        const box = child.getBoundingClientRect();
+        const offset = y - box.top - box.height/2;
+        if(offset < 0 && offset > closest.offset) return {offset, element: child};
+        else return closest;
+      }, {offset: Number.NEGATIVE_INFINITY}).element;
+    }
+
+    // ---------- Editor ----------
+    const drawer = $('#drawer');
+    function openEditor(id){
+      editingId = id || null;
+      const r = id ? rules.find(x=>x.id===id) : { id:uid(), name:'', is_enabled:true, priority:rules.length+1, scope:{}, match:{}, schedule:{active:true, timezone:'Europe/Berlin'}, actions:[] };
+      // fill
+      $('#ruleIdTip').textContent = id ? ('编辑规则 · '+id) : '新建规则';
+      $('#f_enabled').checked = !!r.is_enabled;
+      $('#f_name').value = r.name||'';
+      $('#f_priority').value = r.priority|| (rules.length+1);
+      $('#s_project').value = r.scope?.project||'';
+      $('#s_module').value = r.scope?.module||'';
+      $('#m_level').value = (r.match?.level||[]).join(',');
+      $('#m_env').value = (r.match?.environment||[]).join(',');
+      $('#m_tags_any').value = (r.match?.tags_any||[]).join(',');
+      $('#m_tags_all').value = (r.match?.tags_all||[]).join(',');
+      $('#m_event_key').value = (r.match?.event_key||[]).join(',');
+      $('#m_dedup_prefix').value = (r.match?.dedup_key_prefix||[]).join(',');
+      $('#m_title_regex').value = r.match?.title_regex||'';
+      $('#m_meta').value = kvToText(r.match?.metadata_match||{});
+
+      $('#sch_tz').value = r.schedule?.timezone || 'Europe/Berlin';
+      $('#sch_hours').value = (r.schedule?.only_when?.hours||[]).join(',');
+      renderSilences(r.schedule?.silence_windows||[]);
+      renderActions(r.actions||[]);
+      $('#ruleJson').textContent = JSON.stringify(r, null, 2);
+      drawer.classList.add('open');
+    }
+
+    function closeEditor(){ drawer.classList.remove('open'); editingId = null; }
+
+    $('#drawerClose').onclick = closeEditor;
+
+    // Tabs
+    $$('.tabbtn').forEach(btn=> btn.onclick = ()=>{
+      $$('.tabs').forEach(t=> t.classList.remove('active'));
+      $('#'+btn.dataset.tab).classList.add('active');
+    });
+
+    // Actions UI
+    function renderActions(list){
+      const wrap = $('#actions');
+      wrap.innerHTML = '';
+      list.forEach((a,i)=>{
+        const box = document.createElement('div'); box.className='section';
+        box.style.marginTop = '10px';
+        box.innerHTML = actionEditorHtml(a,i);
+        wrap.appendChild(box);
+        box.querySelector('[data-act="remove"]').onclick = ()=>{ list.splice(i,1); renderActions(list); };
+        attachActionFieldHandlers(box, a, list);
+      });
+      wrap.dataset.json = JSON.stringify(list);
+    }
+
+    function actionEditorHtml(a,i){
+      if(a.type==='throttle'){
+        return `
+          <div class="inline" style="justify-content:space-between"><h4>#${i+1} 限流 throttle</h4><button data-act="remove">移除</button></div>
+          <div class="row">
+            <div><label>键</label><select data-field="key"><option ${sel(a.key,'event_key')}>event_key</option><option ${sel(a.key,'dedup_key')}>dedup_key</option><option ${sel(a.key,'fingerprint')}>fingerprint</option></select></div>
+            <div><label>窗口秒数</label><input type="number" data-field="window_seconds" value="${a.window_seconds||300}" /></div>
+          </div>
+          <div class="row">
+            <div><label>突发次数</label><input type="number" data-field="burst" value="${a.burst||3}" /></div>
+            <div><label>汇总周期（秒，可空）</label><input type="number" data-field="aggregate_note_every" value="${a.aggregate_note_every||''}" /></div>
+          </div>`;
+      }
+      if(a.type==='mute'){
+        return `
+          <div class="inline" style="justify-content:space-between"><h4>#${i+1} 静默 mute</h4><button data-act="remove">移除</button></div>
+          <label>原因</label><input data-field="reason" type="text" value="${a.reason||''}" />`;
+      }
+      if(a.type==='route'){
+        const channels = (a.channels||[]).map((c,idx)=>channelHtml(c,idx)).join('');
+        return `
+          <div class="inline" style="justify-content:space-between"><h4>#${i+1} 路由 route</h4><button data-act="remove">移除</button></div>
+          <div class="mini">可添加多个渠道</div>
+          <div data-role="channels">${channels}</div>
+          <div style="margin-top:8px"><select data-role="chanKind">
+            <option value="feishu">feishu</option>
+            <option value="slack">slack</option>
+            <option value="discord">discord</option>
+            <option value="email">email</option>
+            <option value="push">push (FCM/APNs)</option>
+            <option value="webhook">webhook</option>
+          </select>
+          <button data-act="addChannel">添加渠道</button></div>`;
+      }
+      if(a.type==='escalate'){
+        const tos = (a.to||[]).map((t,idx)=>`<div class="row" style="margin-top:6px"><div><label>目标类型</label><select data-field="to.kind" data-index="${idx}"><option ${sel(t.kind,'feishu')}>feishu</option><option ${sel(t.kind,'email')}>email</option></select></div><div><label>channel_id / email</label><input data-field="to.addr" data-index="${idx}" type="text" value="${t.kind==='email'?(t.to||''):(t.channel_id||'')}"/></div></div>`).join('');
+        return `
+          <div class="inline" style="justify-content:space-between"><h4>#${i+1} 升级 escalate</h4><button data-act="remove">移除</button></div>
+          <div class="row"><div><label>延迟（秒）</label><input type="number" data-field="after_seconds" value="${a.after_seconds||900}"/></div><div><label>最小级别</label><input data-field="min_level" type="text" value="${a.min_level||''}"/></div></div>
+          <div data-role="tos">${tos}</div>
+          <div style="margin-top:8px"><button data-act="addTo">添加接收方</button></div>`;
+      }
+      if(a.type==='transform'){
+        return `
+          <div class="inline" style="justify-content:space-between"><h4>#${i+1} 变更 transform</h4><button data-act="remove">移除</button></div>
+          <div class="row"><div><label>设置 Level</label><input data-field="set_level" type="text" value="${a.set_level||''}"/></div><div><label>增加 Tags（逗号分隔）</label><input data-field="add_tags" type="text" value="${(a.add_tags||[]).join(',')}"/></div></div>`;
+      }
+      return `<div>未知动作</div>`;
+    }
+
+    function sel(a,b){ return a===b? 'selected':'' }
+
+    function channelHtml(c, idx){
+      const extra = c.kind==='email' ? `<div class="row"><div><label>收件人 (逗号分隔)</label><input data-field="channels.${idx}.to" type="text" value="${(c.to||[]).join(',')}"/></div><div><label>主题</label><input data-field="channels.${idx}.subject" type="text" value="${c.subject||''}"/></div></div>`
+        : c.kind==='push' ? `<div class="row"><div><label>Provider</label><select data-field="channels.${idx}.provider"><option ${sel(c.provider,'fcm')}>fcm</option><option ${sel(c.provider,'apns')}>apns</option></select></div><div><label>topic</label><input data-field="channels.${idx}.topic" type="text" value="${c.topic||''}"/></div></div>`
+        : c.kind==='webhook' ? `<div class="row"><div><label>URL</label><input data-field="channels.${idx}.url" type="text" value="${c.url||''}"/></div><div><label>Header (k=v;分号分隔)</label><input data-field="channels.${idx}.headers" type="text" value="${kvToText(c.headers||{})}"/></div></div>`
+        : `<div class="row"><div><label>channel_id</label><input data-field="channels.${idx}.channel_id" type="text" value="${c.channel_id||''}"/></div><div><label>备用字段</label><input data-field="channels.${idx}.alt" type="text" value="${c.alt||''}"/></div></div>`;
+      return `<div class="section" data-chan="${idx}" style="margin-top:8px">
+        <div class="inline" style="justify-content:space-between"><div class="mini">渠道 #${idx+1}</div><button data-act="removeChan" data-index="${idx}">移除渠道</button></div>
+        <div class="row"><div><label>类型</label><select data-field="channels.${idx}.kind"><option ${sel(c.kind,'feishu')}>feishu</option><option ${sel(c.kind,'slack')}>slack</option><option ${sel(c.kind,'discord')}>discord</option><option ${sel(c.kind,'email')}>email</option><option ${sel(c.kind,'push')}>push</option><option ${sel(c.kind,'webhook')}>webhook</option></select></div><div><label>模板 ID</label><input data-field="channels.${idx}.template_id" type="text" value="${c.template_id||''}"/></div></div>
+        ${extra}
+      </div>`;
+    }
+
+    function attachActionFieldHandlers(box, a, list){
+      // generic field updates
+      box.querySelectorAll('[data-field]').forEach(inp=>{
+        inp.addEventListener('input', ()=>{
+          const path = inp.getAttribute('data-field');
+          setByPath(a, path, parseValue(inp.value));
+          $('#ruleJson').textContent = JSON.stringify(collectCurrentRule(), null, 2);
+        });
+      });
+      // route: add/remove channel
+      const addChanBtn = box.querySelector('[data-act="addChannel"]');
+      if(addChanBtn){
+        addChanBtn.onclick = ()=>{
+          const kindSel = box.querySelector('[data-role="chanKind"]');
+          a.channels = a.channels||[];
+          a.channels.push({kind: kindSel.value});
+          renderActions(list);
+        };
+      }
+      box.querySelectorAll('[data-act="removeChan"]').forEach(btn=>{
+        btn.onclick = ()=>{ const idx = +btn.dataset.index; a.channels.splice(idx,1); renderActions(list); };
+      });
+      // escalate: add to
+      const addTo = box.querySelector('[data-act="addTo"]');
+      if(addTo){ addTo.onclick = ()=>{ a.to = a.to||[]; a.to.push({kind:'feishu', channel_id:''}); renderActions(list); }; }
+    }
+
+    function parseValue(v){
+      // Auto parse number & comma list
+      if(/^\d+$/.test(v)) return Number(v);
+      if(v.includes(',')) return v.split(',').map(s=>s.trim()).filter(Boolean);
+      return v;
+    }
+
+    function setByPath(obj, path, val){
+      const parts = path.split('.');
+      let cur = obj;
+      for(let i=0;i<parts.length-1;i++){
+        const p = parts[i];
+        if(p.match(/^\d+$/)) { const idx = +p; cur[idx] = cur[idx]||{}; cur = cur[idx]; }
+        else { cur[p] = cur[p]||{}; cur = cur[p]; }
+      }
+      cur[parts[parts.length-1]] = val;
+    }
+
+    function kvToText(obj){ return Object.entries(obj||{}).map(([k,v])=>`${k}=${v}`).join(';'); }
+    function textToKv(txt){
+      const out={};
+      txt.split(';').map(s=>s.trim()).filter(Boolean).forEach(pair=>{
+        const i = pair.indexOf('=');
+        if(i>0){ out[pair.slice(0,i).trim()] = pair.slice(i+1).trim(); }
+      });
+      return out;
+    }
+
+    // Silences
+    function renderSilences(list){
+      const wrap = $('#silences');
+      wrap.innerHTML = '';
+      (list||[]).forEach((s,i)=>{
+        const el = document.createElement('div'); el.className='kv';
+        if(s.cron){
+          el.innerHTML = `<div><label>Cron</label><input data-i="${i}" data-k="cron" value="${s.cron}"/></div><div><label>时长(分钟)</label><input data-i="${i}" data-k="duration_minutes" type="number" value="${s.duration_minutes||60}"/></div><button class="remove">删除</button>`;
+        } else {
+          const [a,b] = s.range||['',''];
+          el.innerHTML = `<div><label>时间段 (起,止)</label><input data-i="${i}" data-k="range" value="${a},${b}"/></div><div></div><button class="remove">删除</button>`;
+        }
+        wrap.appendChild(el);
+      });
+      wrap.dataset.json = JSON.stringify(list||[]);
+      wrap.querySelectorAll('input').forEach(inp=>{
+        inp.oninput = ()=>{
+          let l = JSON.parse(wrap.dataset.json||'[]');
+          const i = +inp.dataset.i; const k = inp.dataset.k;
+          if(k==='cron') l[i].cron = inp.value; else if(k==='duration_minutes') l[i].duration_minutes = +inp.value; else if(k==='range') l[i].range = inp.value.split(',').map(s=>s.trim());
+          wrap.dataset.json = JSON.stringify(l);
+          $('#ruleJson').textContent = JSON.stringify(collectCurrentRule(), null, 2);
+        };
+      });
+      wrap.querySelectorAll('.remove').forEach((btn,idx)=> btn.onclick = ()=>{
+        let l = JSON.parse(wrap.dataset.json||'[]');
+        l.splice(idx,1); renderSilences(l);
+      });
+    }
+
+    // Collect form to rule
+    function collectCurrentRule(){
+      const r = editingId ? rules.find(x=>x.id===editingId) : {id:uid()};
+      const base = {
+        id: r.id,
+        name: $('#f_name').value.trim(),
+        is_enabled: $('#f_enabled').checked,
+        priority: Number($('#f_priority').value)|| (rules.length+1),
+        scope: {
+          project: $('#s_project').value.trim()||undefined,
+          module: $('#s_module').value.trim()||undefined
+        },
+        match: {
+          level: split($('#m_level').value),
+          environment: split($('#m_env').value),
+          tags_any: split($('#m_tags_any').value),
+          tags_all: split($('#m_tags_all').value),
+          event_key: split($('#m_event_key').value),
+          dedup_key_prefix: split($('#m_dedup_prefix').value),
+          title_regex: $('#m_title_regex').value.trim()||undefined,
+          metadata_match: textToKv($('#m_meta').value)
+        },
+        schedule: {
+          active: true,
+          timezone: $('#sch_tz').value.trim()||'Europe/Berlin',
+          only_when: { hours: splitNum($('#sch_hours').value) },
+          silence_windows: JSON.parse($('#silences').dataset.json||'[]')
+        },
+        actions: JSON.parse($('#actions').dataset.json||'[]')
+      };
+      // cleanup empties
+      clean(base);
+      return base;
+    }
+
+    function split(s){ return s.split(',').map(x=>x.trim()).filter(Boolean); }
+    function splitNum(s){ return s.split(',').map(x=>x.trim()).filter(Boolean).map(x=>Number(x)).filter(x=>!Number.isNaN(x)); }
+
+    function clean(obj){
+      if(Array.isArray(obj)) return obj.forEach(clean);
+      if(obj && typeof obj==='object'){
+        for(const k of Object.keys(obj)){
+          if(obj[k]===undefined || obj[k]===null || obj[k]==='' || (Array.isArray(obj[k]) && obj[k].length===0)) delete obj[k];
+          else clean(obj[k]);
+        }
+      }
+    }
+
+    function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+    // Save rule
+    function upsertCurrent(){
+      const cur = collectCurrentRule();
+      const idx = rules.findIndex(x=>x.id===cur.id);
+      if(idx===-1) rules.push(cur); else rules[idx] = cur;
+      save();
+      $('#ruleJson').textContent = JSON.stringify(cur, null, 2);
+      render();
+    }
+
+    // wire editor buttons
+    $('#btnSave').onclick = upsertCurrent;
+    $('#btnSave2').onclick = upsertCurrent;
+    $('#btnDelete').onclick = ()=>{
+      if(!editingId) return;
+      if(confirm('确认删除该规则？')){ rules = rules.filter(x=>x.id!==editingId); save(); closeEditor(); }
+    };
+
+    // add action button
+    $('#btnAddAction').onclick = ()=>{
+      const kind = $('#actionKind').value;
+      const list = JSON.parse($('#actions').dataset.json||'[]');
+      const def = kind==='throttle' ? {type:'throttle', key:'event_key', window_seconds:300, burst:3}
+        : kind==='mute' ? {type:'mute', reason:''}
+        : kind==='route' ? {type:'route', channels:[]}
+        : kind==='escalate' ? {type:'escalate', after_seconds:900, to:[]}
+        : {type:'transform', set_level:'', add_tags:[]};
+      list.push(def); renderActions(list);
+      $('#ruleJson').textContent = JSON.stringify(collectCurrentRule(), null, 2);
+    };
+
+    // add silence button
+    $('#btnAddSilence').onclick = ()=>{
+      const kind = $('#silenceType').value;
+      let list = JSON.parse($('#silences').dataset.json||'[]');
+      if(kind==='cron') list.push({cron:'0 0 * * SUN', duration_minutes:60});
+      else list.push({range:['2025-11-10T09:00:00Z','2025-11-10T11:00:00Z']});
+      renderSilences(list);
+      $('#ruleJson').textContent = JSON.stringify(collectCurrentRule(), null, 2);
+    };
+
+    // toolbar
+    $('#btnAdd').onclick = ()=> openEditor(null);
+    $('#btnExport').onclick = ()=>{
+      const blob = new Blob([JSON.stringify(rules, null, 2)], {type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'notifygate-rules.json'; a.click(); URL.revokeObjectURL(a.href);
+    };
+    $('#btnImport').onclick = ()=> $('#filePicker').click();
+    $('#filePicker').addEventListener('change', async e=>{
+      const file = e.target.files[0]; if(!file) return;
+      const text = await file.text();
+      try{ const json = JSON.parse(text); if(Array.isArray(json)){ rules = json; save(); alert('导入成功'); } else alert('格式需为数组'); }
+      catch(err){ alert('JSON 解析失败：'+err.message); }
+      e.target.value = '';
+    });
+    $('#btnReset').onclick = ()=>{ if(confirm('清空并使用示例数据？')){ rules = demoRules(); save(); } };
+
+    // search
+    $('#search').oninput = render;
+
+    // init
+    render();
+  </script>
+</body>
+</html>

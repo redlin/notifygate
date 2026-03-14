@@ -1,0 +1,136 @@
+<Layouts.flash_group flash={@flash} />
+
+<Layouts.public_header />
+
+<%!-- HERO --%>
+<section class="relative overflow-hidden">
+  <div
+    class="pointer-events-none absolute inset-0 opacity-40"
+    aria-hidden="true"
+    style="background:radial-gradient(900px 500px at 60% -10%, rgba(98,114,255,.35) 0%, transparent 60%), radial-gradient(700px 400px at 10% 20%, rgba(0,196,154,.25) 0%, transparent 60%)"
+  >
+  </div>
+  <div class="mx-auto max-w-7xl px-4 pt-24 pb-20 text-center">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border border-base-content/10 bg-base-200/60 text-(--text-secondary) mb-6">
+      <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+      Open Source · Self-Hosted · MIT License
+    </div>
+    <h1 class="text-5xl sm:text-6xl font-extrabold leading-tight tracking-tight max-w-3xl mx-auto">
+      Notification routing
+      <span
+        class="bg-clip-text text-transparent"
+        style="background-image:linear-gradient(90deg,var(--accent),var(--accent-2))"
+      >
+        for your stack
+      </span>
+    </h1>
+    <p class="mt-6 text-lg text-(--text-secondary) max-w-2xl mx-auto leading-relaxed">
+      Ingest events from any source, apply rule-based routing, and deliver notifications to Slack, Discord, Email, Webhooks, and more — all from a single self-hosted platform.
+    </p>
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <a
+        href="/register"
+        class="px-6 py-3 rounded-xl btn-gradient text-[#0d1220] font-semibold text-base hover:opacity-90 transition-opacity"
+      >
+        Get Started
+      </a>
+      <a
+        href="/integration"
+        class="px-6 py-3 rounded-xl border border-base-content/15 bg-base-200/60 font-semibold text-base hover:bg-base-200 transition-colors"
+      >
+        Read the Docs
+      </a>
+    </div>
+  </div>
+</section>
+
+<%!-- FEATURES --%>
+<section class="mx-auto max-w-7xl px-4 pb-24">
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div class="rounded-2xl border border-base-content/8 bg-base-200/40 p-6 space-y-3">
+      <div class="w-10 h-10 rounded-xl bg-[var(--secondary)] flex items-center justify-center ring-1 ring-base-content/10">
+        <.icon name="hero-bolt" class="size-5 text-[var(--accent)]" />
+      </div>
+      <h3 class="font-semibold text-base">Rule-based routing</h3>
+      <p class="text-sm text-(--text-secondary) leading-relaxed">
+        Filter, throttle, mute, escalate, and transform events with a visual rule editor. No code required.
+      </p>
+    </div>
+    <div class="rounded-2xl border border-base-content/8 bg-base-200/40 p-6 space-y-3">
+      <div class="w-10 h-10 rounded-xl bg-[var(--secondary)] flex items-center justify-center ring-1 ring-base-content/10">
+        <.icon name="hero-megaphone" class="size-5 text-[var(--accent)]" />
+      </div>
+      <h3 class="font-semibold text-base">Multi-channel delivery</h3>
+      <p class="text-sm text-(--text-secondary) leading-relaxed">
+        Deliver to Slack, Discord, Microsoft Teams, Telegram, Email, Webhooks, Feishu, and more.
+      </p>
+    </div>
+    <div class="rounded-2xl border border-base-content/8 bg-base-200/40 p-6 space-y-3">
+      <div class="w-10 h-10 rounded-xl bg-[var(--secondary)] flex items-center justify-center ring-1 ring-base-content/10">
+        <.icon name="hero-code-bracket" class="size-5 text-[var(--accent)]" />
+      </div>
+      <h3 class="font-semibold text-base">Simple REST API</h3>
+      <p class="text-sm text-(--text-secondary) leading-relaxed">
+        Send events with a single HTTP POST. API key authentication, inbound webhooks, and OpenAPI docs included.
+      </p>
+    </div>
+    <div class="rounded-2xl border border-base-content/8 bg-base-200/40 p-6 space-y-3">
+      <div class="w-10 h-10 rounded-xl bg-[var(--secondary)] flex items-center justify-center ring-1 ring-base-content/10">
+        <.icon name="hero-building-office-2" class="size-5 text-[var(--accent)]" />
+      </div>
+      <h3 class="font-semibold text-base">Multi-tenant workspaces</h3>
+      <p class="text-sm text-(--text-secondary) leading-relaxed">
+        Role-based access control with owner, admin, editor, and viewer roles per workspace.
+      </p>
+    </div>
+    <div class="rounded-2xl border border-base-content/8 bg-base-200/40 p-6 space-y-3">
+      <div class="w-10 h-10 rounded-xl bg-[var(--secondary)] flex items-center justify-center ring-1 ring-base-content/10">
+        <.icon name="hero-document-text" class="size-5 text-[var(--accent)]" />
+      </div>
+      <h3 class="font-semibold text-base">Message templates</h3>
+      <p class="text-sm text-(--text-secondary) leading-relaxed">
+        Design reusable message templates with variable interpolation for consistent notifications.
+      </p>
+    </div>
+    <div class="rounded-2xl border border-base-content/8 bg-base-200/40 p-6 space-y-3">
+      <div class="w-10 h-10 rounded-xl bg-[var(--secondary)] flex items-center justify-center ring-1 ring-base-content/10">
+        <.icon name="hero-shield-check" class="size-5 text-[var(--accent)]" />
+      </div>
+      <h3 class="font-semibold text-base">Deduplication & throttling</h3>
+      <p class="text-sm text-(--text-secondary) leading-relaxed">
+        Fingerprint events to deduplicate, and set throttle windows to control notification volume.
+      </p>
+    </div>
+  </div>
+</section>
+
+<%!-- QUICK START --%>
+<section class="mx-auto max-w-7xl px-4 pb-24">
+  <div class="rounded-2xl border border-base-content/8 bg-base-200/40 overflow-hidden">
+    <div class="px-6 pt-6 pb-4 border-b border-base-content/8">
+      <h2 class="text-xl font-bold">Quick start</h2>
+      <p class="text-sm text-(--text-secondary) mt-1">
+        Up and running in under two minutes.
+      </p>
+    </div>
+    <div class="px-6 py-5">
+      <pre
+        class="text-sm font-mono text-base-content/80 leading-7 overflow-x-auto"
+        phx-no-curly-interpolation
+      ><span class="text-(--text-secondary)"># Clone and set up</span>
+git clone https://github.com/redlin/notifygate
+cd notifygate
+mix setup
+
+<span class="text-(--text-secondary)"># Start the server</span>
+mix phx.server</pre>
+      <p class="text-sm text-(--text-secondary) mt-4">
+        Then visit
+        <code class="px-1.5 py-0.5 rounded bg-base-300 text-xs font-mono">http://localhost:4000</code>
+        to register your first account.
+      </p>
+    </div>
+  </div>
+</section>
+
+<Layouts.public_footer />

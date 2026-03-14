@@ -1,0 +1,943 @@
+<div class="drawer lg:drawer-open">
+  <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" />
+
+  <div class="drawer-content flex flex-col">
+    <%!-- Topbar --%>
+    <.live_component
+      module={NotifyGateWeb.Components.UI.Topbar}
+      id="topbar"
+      page_title={@page_title}
+      workspace_name={@workspace_name}
+      workspaces={@workspaces}
+      current_workspace_id={@current_workspace_id}
+      current_user_email={@current_user_email}
+      current_user_initials={@current_user_initials}
+    />
+    <%!-- Main content --%>
+    <main class="flex-1 p-6 pt-20" style="background-color: var(--primary)">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="text-3xl font-extrabold" style="color: var(--text-primary)">Templates</h1>
+          <p class="text-sm mt-1" style="color: var(--text-secondary)">
+            Manage message templates for different notification channels
+          </p>
+        </div>
+        <button
+          class="px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all hover:scale-105"
+          style="background-color: var(--accent); color: var(--text-primary)"
+          phx-click="new_template"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-5 h-5"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          New Template
+        </button>
+      </div>
+      <%!-- Templates grid --%>
+      <%= if @templates == [] do %>
+        <div class="card rounded-2xl p-12">
+          <div class="flex flex-col items-center text-center">
+            <div
+              class="h-20 w-20 rounded-2xl flex items-center justify-center mb-4"
+              style="background-color: var(--secondary)"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="w-10 h-10"
+                style="color: var(--text-secondary)"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"
+                />
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary)">
+              No templates yet
+            </h3>
+            <p class="mb-6" style="color: var(--text-secondary)">
+              Create your first template to format notification messages
+            </p>
+            <button
+              class="px-5 py-2.5 rounded-xl font-semibold text-sm transition-all hover:scale-105"
+              style="background-color: var(--accent); color: var(--text-primary)"
+              phx-click="new_template"
+            >
+              Create Template
+            </button>
+          </div>
+        </div>
+      <% else %>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div
+            :for={template <- @templates}
+            class="card rounded-2xl p-6 transition-all hover:scale-[1.02]"
+          >
+            <div class="flex flex-col h-full">
+              <%!-- Header --%>
+              <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="h-12 w-12 rounded-xl flex items-center justify-center"
+                    style="background-color: var(--secondary)"
+                  >
+                    <%= if template.kind == :generic do %>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        class="w-6 h-6"
+                        style="color: var(--text-secondary)"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          d="M2.25 6a3 3 0 013-3h13.5a3 3 0 013 3v12a3 3 0 01-3 3H5.25a3 3 0 01-3-3V6zm3.97.97a.75.75 0 011.06 0l2.25 2.25a.75.75 0 010 1.06l-2.25 2.25a.75.75 0 01-1.06-1.06l1.72-1.72-1.72-1.72a.75.75 0 010-1.06zm4.28 4.28a.75.75 0 000 1.5h5.25a.75.75 0 000-1.5H10.5z"
+                          clip-rule="evenodd"
+                        />
+                      </svg>
+                    <% else %>
+                      <img
+                        src={connector_icon_path(template.kind)}
+                        alt={to_string(template.kind)}
+                        class="w-6 h-6"
+                      />
+                    <% end %>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-lg" style="color: var(--text-primary)">
+                      {template.template_id}
+                    </h3>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span
+                        class="text-xs font-semibold capitalize px-2 py-0.5 rounded"
+                        style="background-color: var(--accent); color: var(--text-primary)"
+                      >
+                        {template.kind}
+                      </span>
+                      <%= if Map.get(template, :rule_count, 0) > 0 do %>
+                        <button
+                          phx-click="show_referencing_rules"
+                          phx-value-id={template.id}
+                          class="px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer hover:opacity-80 transition-opacity"
+                          style="background-color: rgba(59, 130, 246, 0.2); color: #3b82f6"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            class="w-3.5 h-3.5"
+                          >
+                            <path
+                              fill-rule="evenodd"
+                              d="M4.606 12.97a.75.75 0 01-.134 1.051 2.494 2.494 0 00-.93 2.437 2.494 2.494 0 002.437-.93.75.75 0 111.186.918 3.995 3.995 0 01-4.482 1.332.75.75 0 01-.461-.461 3.994 3.994 0 011.332-4.482.75.75 0 011.052.134z"
+                              clip-rule="evenodd"
+                            />
+                            <path
+                              fill-rule="evenodd"
+                              d="M5.752 12A13.07 13.07 0 008 14.248v4.002c0 .414.336.75.75.75a5 5 0 004.797-6.414 12.984 12.984 0 005.45-10.848.75.75 0 00-.735-.735 12.984 12.984 0 00-10.849 5.45A5 5 0 001 11.25c.001.414.337.75.751.75h4.002zM13 9a2 2 0 100-4 2 2 0 000 4z"
+                              clip-rule="evenodd"
+                            />
+                          </svg>
+                          <span>{Map.get(template, :rule_count, 0)} rules</span>
+                        </button>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <%!-- Subject (Email only) --%>
+              <%= if template.subject do %>
+                <div class="mb-3">
+                  <div class="text-xs font-semibold mb-1" style="color: var(--text-secondary)">
+                    SUBJECT
+                  </div>
+                  <div
+                    class="text-sm truncate"
+                    style="color: var(--text-primary)"
+                    title={template.subject}
+                  >
+                    {template.subject}
+                  </div>
+                </div>
+              <% end %>
+              <%!-- Body Preview --%>
+              <div class="flex-1 mb-4">
+                <div class="text-xs font-semibold mb-1" style="color: var(--text-secondary)">
+                  BODY PREVIEW
+                </div>
+                <pre
+                  class="p-3 rounded-lg text-xs font-mono overflow-hidden whitespace-pre-wrap break-words"
+                  style="background-color: var(--secondary); color: var(--text-secondary); max-height: 6rem;"
+                >{template.body}</pre>
+              </div>
+              <%!-- Actions --%>
+              <div class="flex gap-2 justify-end">
+                <button
+                  class="px-3 py-2 rounded-lg transition-colors"
+                  style="color: #3b82f6; background-color: rgba(59, 130, 246, 0.1)"
+                  phx-click="edit_template"
+                  phx-value-id={template.id}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    class="w-4 h-4"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                    />
+                  </svg>
+                </button>
+                <button
+                  class="px-3 py-2 rounded-lg transition-colors"
+                  style="color: #ef4444; background-color: rgba(239, 68, 68, 0.1)"
+                  phx-click="show_delete_confirmation"
+                  phx-value-id={template.id}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    class="w-4 h-4"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </main>
+  </div>
+  <%!-- Sidebar --%>
+  <.live_component
+    module={NotifyGateWeb.Components.UI.Sidebar}
+    id="sidebar"
+    active_path={@active_path}
+    workspace_name={@workspace_name}
+    workspaces={@workspaces}
+    current_workspace_id={@current_workspace_id}
+    current_user_email={@current_user_email}
+    current_user_initials={@current_user_initials}
+  />
+</div>
+
+<%!-- Form modal --%>
+<%= if @show_form do %>
+  <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto">
+    <div class="absolute inset-0 bg-black/50" phx-click="close_form"></div>
+    <div class="relative bg-base-100 rounded-2xl shadow-xl p-6 w-full max-w-3xl my-8 max-h-[90vh] overflow-y-auto">
+      <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary)">
+        {if @selected_template, do: "Edit Template", else: "New Template"}
+      </h2>
+
+      <.form for={@form} phx-submit="save_template" phx-change="update_form" class="space-y-6">
+        <%!-- Hidden fields to preserve data on submit --%>
+        <input type="hidden" name="template_id" value={@form[:template_id].value} />
+        <input type="hidden" name="kind" value={@form[:kind].value} />
+        <input type="hidden" name="subject" value={@form[:subject].value || ""} />
+
+        <%!-- Basic Information --%>
+        <div class="card rounded-xl" style="background-color: var(--secondary)">
+          <div class="card-body">
+            <h3 class="card-title text-lg" style="color: var(--text-primary)">
+              Basic Information
+            </h3>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text" style="color: var(--text-secondary)">
+                  Template ID <span class="text-error">*</span>
+                </span>
+              </label>
+              <.input
+                field={@form[:template_id]}
+                type="text"
+                placeholder="e.g., email-critical, slack-incident"
+                required
+                disabled={@selected_template != nil}
+              />
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text" style="color: var(--text-secondary)">
+                  Type <span class="text-error">*</span>
+                </span>
+              </label>
+              <input type="hidden" name={@form[:kind].name} value={@form[:kind].value} />
+              <div class="dropdown w-full" id="template-type-dropdown">
+                <div
+                  tabindex="0"
+                  role="button"
+                  class={[
+                    "input input-bordered w-full flex items-center justify-between",
+                    if(@selected_template,
+                      do: "cursor-not-allowed opacity-60",
+                      else: "cursor-pointer"
+                    )
+                  ]}
+                  style="color: var(--text-primary)"
+                  id="template-type-button"
+                  disabled={@selected_template != nil}
+                >
+                  <div class="flex items-center gap-2">
+                    <%= if @form[:kind].value do %>
+                      <img
+                        src={connector_icon_path(String.to_atom(@form[:kind].value))}
+                        alt={@form[:kind].value}
+                        class="w-5 h-5"
+                      />
+                      <span class="capitalize">
+                        {String.replace(@form[:kind].value, "_", " ")}
+                      </span>
+                    <% else %>
+                      <span style="color: var(--text-secondary)">Select template type...</span>
+                    <% end %>
+                  </div>
+                  <%= if !@selected_template do %>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="2"
+                      stroke="currentColor"
+                      class="w-4 h-4"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                      />
+                    </svg>
+                  <% end %>
+                </div>
+                <%= if !@selected_template do %>
+                  <ul
+                    tabindex="0"
+                    class="dropdown-content z-[1] menu p-2 shadow-xl rounded-box w-full mt-2 border"
+                    style="background-color: var(--primary); border-color: rgba(255, 255, 255, 0.1)"
+                  >
+                    <li>
+                      <a
+                        phx-click="update_template_type"
+                        phx-value-kind="slack"
+                        class="flex items-center gap-3 hover:bg-opacity-50"
+                        style="color: var(--text-primary)"
+                        onclick="document.activeElement.blur()"
+                      >
+                        <img src="/images/slack.svg" alt="Slack" class="w-5 h-5" />
+                        <span>Slack</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        phx-click="update_template_type"
+                        phx-value-kind="discord"
+                        class="flex items-center gap-3 hover:bg-opacity-50"
+                        style="color: var(--text-primary)"
+                        onclick="document.activeElement.blur()"
+                      >
+                        <img src="/images/discord.svg" alt="Discord" class="w-5 h-5" />
+                        <span>Discord</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        phx-click="update_template_type"
+                        phx-value-kind="teams"
+                        class="flex items-center gap-3 hover:bg-opacity-50"
+                        style="color: var(--text-primary)"
+                        onclick="document.activeElement.blur()"
+                      >
+                        <img src="/images/teams.svg" alt="Microsoft Teams" class="w-5 h-5" />
+                        <span>Microsoft Teams</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        phx-click="update_template_type"
+                        phx-value-kind="telegram"
+                        class="flex items-center gap-3 hover:bg-opacity-50"
+                        style="color: var(--text-primary)"
+                        onclick="document.activeElement.blur()"
+                      >
+                        <img src="/images/telegram.svg" alt="Telegram" class="w-5 h-5" />
+                        <span>Telegram</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        phx-click="update_template_type"
+                        phx-value-kind="feishu"
+                        class="flex items-center gap-3 hover:bg-opacity-50"
+                        style="color: var(--text-primary)"
+                        onclick="document.activeElement.blur()"
+                      >
+                        <img src="/images/feishu.svg" alt="Feishu" class="w-5 h-5" />
+                        <span>Feishu (Lark)</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        phx-click="update_template_type"
+                        phx-value-kind="email"
+                        class="flex items-center gap-3 hover:bg-opacity-50"
+                        style="color: var(--text-primary)"
+                        onclick="document.activeElement.blur()"
+                      >
+                        <img src="/images/email.svg" alt="Email" class="w-5 h-5" />
+                        <span>Email</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        phx-click="update_template_type"
+                        phx-value-kind="webhook"
+                        class="flex items-center gap-3 hover:bg-opacity-50"
+                        style="color: var(--text-primary)"
+                        onclick="document.activeElement.blur()"
+                      >
+                        <img src="/images/webhook.svg" alt="Webhook" class="w-5 h-5" />
+                        <span>Webhook</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        phx-click="update_template_type"
+                        phx-value-kind="generic"
+                        class="flex items-center gap-3 hover:bg-opacity-50"
+                        style="color: var(--text-primary)"
+                        onclick="document.activeElement.blur()"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          class="w-5 h-5"
+                          style="color: var(--text-secondary)"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M2.25 6a3 3 0 013-3h13.5a3 3 0 013 3v12a3 3 0 01-3 3H5.25a3 3 0 01-3-3V6zm3.97.97a.75.75 0 011.06 0l2.25 2.25a.75.75 0 010 1.06l-2.25 2.25a.75.75 0 01-1.06-1.06l1.72-1.72-1.72-1.72a.75.75 0 010-1.06zm4.28 4.28a.75.75 0 000 1.5h5.25a.75.75 0 000-1.5H10.5z"
+                            clip-rule="evenodd"
+                          />
+                        </svg>
+                        <span>Generic</span>
+                      </a>
+                    </li>
+                  </ul>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+        <%!-- Template Presets --%>
+        <%= if @default_templates != [] do %>
+          <div class="card rounded-xl" style="background-color: var(--secondary)">
+            <div class="card-body">
+              <h3 class="card-title text-lg mb-2" style="color: var(--text-primary)">
+                Choose a Template Preset
+              </h3>
+              <p class="text-sm mb-4" style="color: var(--text-secondary)">
+                Select a preset template to start with, or create your own from scratch
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div
+                  :for={preset <- @default_templates}
+                  class={[
+                    "p-4 rounded-lg border-2 cursor-pointer transition-all hover:scale-[1.02]",
+                    if(@selected_preset == preset.id,
+                      do: "border-accent",
+                      else: "border-transparent"
+                    )
+                  ]}
+                  style="background-color: var(--primary)"
+                  phx-click="select_preset"
+                  phx-value-preset_id={preset.id}
+                >
+                  <div class="flex items-start justify-between mb-2">
+                    <div>
+                      <h4 class="font-bold text-sm" style="color: var(--text-primary)">
+                        {preset.name}
+                      </h4>
+                      <p class="text-xs mt-1" style="color: var(--text-secondary)">
+                        {preset.description}
+                      </p>
+                    </div>
+                    <%= if @selected_preset == preset.id do %>
+                      <div
+                        class="h-6 w-6 rounded-full flex items-center justify-center"
+                        style="background-color: var(--accent)"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                          class="w-4 h-4"
+                          style="color: var(--text-primary)"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                            clip-rule="evenodd"
+                          />
+                        </svg>
+                      </div>
+                    <% end %>
+                  </div>
+                  <%!-- Preview --%>
+                  <div class="mt-3">
+                    <div
+                      class="text-xs font-semibold mb-1.5"
+                      style="color: var(--text-secondary)"
+                    >
+                      PREVIEW
+                    </div>
+                    <pre
+                      class="p-2 rounded text-xs font-mono overflow-hidden whitespace-pre-wrap break-words"
+                      style="background-color: var(--secondary); color: var(--text-secondary); max-height: 6rem;"
+                    >{preset.preview}</pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+        <%!-- Email Subject (Email only) --%>
+        <%= if @form[:kind].value == "email" do %>
+          <div class="card rounded-xl" style="background-color: var(--secondary)">
+            <div class="card-body">
+              <h3 class="card-title text-lg" style="color: var(--text-primary)">Email Subject</h3>
+
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    Subject <span class="text-error">*</span>
+                  </span>
+                </label>
+                <.input
+                  field={@form[:subject]}
+                  type="text"
+                  placeholder="e.g., [{{level}}] {{title}}"
+                  required={@form[:kind].value == "email"}
+                />
+                <label class="label">
+                  <span
+                    class="label-text-alt"
+                    style="color: var(--text-secondary)"
+                    phx-no-curly-interpolation
+                  >
+                    Use Mustache syntax: {{variable}}
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        <% end %>
+        <%!-- Template Body --%>
+        <div class="space-y-4">
+          <div>
+            <h3 class="text-lg font-bold mb-2" style="color: var(--text-primary)">
+              Template Body
+            </h3>
+            <p class="text-sm mb-4" style="color: var(--text-secondary)">
+              Use Mustache/Handlebars syntax for variables
+            </p>
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text" style="color: var(--text-secondary)">
+                Body <span class="text-error">*</span>
+              </span>
+            </label>
+            <textarea
+              name="body"
+              rows="12"
+              placeholder="e.g., Event: {{title}}\nLevel: {{level}}\nProject: {{project}}"
+              class="w-full px-3 py-2 rounded-lg border text-sm font-mono"
+              style="background-color: var(--secondary); border-color: var(--border-color); color: var(--text-primary)"
+              required
+            >{@form[:body].value}</textarea>
+          </div>
+
+          <div
+            class="rounded-lg p-4 space-y-3"
+            style="background-color: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2)"
+            phx-no-curly-interpolation
+          >
+            <div class="flex items-start gap-3">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                class="w-5 h-5 flex-shrink-0"
+                style="color: #3b82f6"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <div class="text-sm" style="color: #3b82f6">
+                <div class="font-semibold mb-2">Template Syntax Guide</div>
+
+                <div class="space-y-2">
+                  <div>
+                    <div class="font-semibold mb-1">Basic Variables:</div>
+                    <div class="font-mono text-xs space-y-1">
+                      <div><strong>Required:</strong> {{title}}, {{content}}</div>
+                      <div>
+                        <strong>Categorization:</strong>
+                        {{level}}, {{project}}, {{module}}, {{environment}}, {{type}}, {{source}}
+                      </div>
+                      <div>
+                        <strong>Tracing:</strong>
+                        {{correlation_id}}, {{trace_id}}, {{span_id}}, {{dedup_key}}
+                      </div>
+                      <div><strong>Other:</strong> {{count}}, {{priority}}, {{status}}</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="font-semibold mb-1">Collections (displays all items):</div>
+                    <div class="font-mono text-xs space-y-1">
+                      <div>{{tags}} - All tags as comma-separated list</div>
+                      <div>{{links}} - All links formatted as markdown links</div>
+                      <div>{{metadata}} - All metadata as JSON</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="font-semibold mb-1">Conditional Sections (hide if empty):</div>
+                    <div class="font-mono text-xs space-y-1">
+                      <div>{{#tags}}...{{/tags}} - Only show if tags exist</div>
+                      <div>{{#links}}...{{/links}} - Only show if links exist</div>
+                      <div>{{#metadata}}...{{/metadata}} - Only show if metadata exists</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="font-semibold mb-1">Example:</div>
+                    <pre
+                      class="font-mono text-xs p-2 rounded"
+                      style="background-color: rgba(0, 0, 0, 0.1)"
+                    >🚨 {{title}}
+{{content}}
+
+{{#tags}}🏷️ Tags: {{tags}}{{/tags}}
+{{#metadata}}📋 Metadata:
+{{metadata}}{{/metadata}}</pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <%!-- Form Actions --%>
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: var(--secondary); color: var(--text-primary)"
+            phx-click="close_form"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: var(--accent); color: var(--text-primary)"
+          >
+            {if @selected_template, do: "Update Template", else: "Create Template"}
+          </button>
+        </div>
+      </.form>
+    </div>
+  </div>
+<% end %>
+<%!-- Delete Confirmation Modal --%>
+<%= if @delete_modal_open do %>
+  <div class="modal modal-open">
+    <div class="modal-box max-w-2xl">
+      <%= if Enum.empty?(@delete_referencing_rules) do %>
+        <%!-- Confirmation Dialog --%>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-xl font-bold flex items-center gap-2" style="color: var(--text-primary)">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              class="w-6 h-6"
+              style="color: #ef4444"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Delete Template
+          </h3>
+          <button class="btn btn-sm btn-circle btn-ghost" phx-click="cancel_delete">✕</button>
+        </div>
+        <p class="mb-6" style="color: var(--text-secondary)">
+          Are you sure you want to delete the template <span
+            class="font-bold"
+            style="color: var(--text-primary)"
+          >
+            {@template_to_delete.template_id}
+          </span>? This action cannot be undone.
+        </p>
+        <div class="flex justify-end gap-2">
+          <button
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: var(--secondary); color: var(--text-primary)"
+            phx-click="cancel_delete"
+          >
+            Cancel
+          </button>
+          <button
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: #ef4444; color: white"
+            phx-click="confirm_delete_template"
+            phx-value-id={@template_to_delete.id}
+          >
+            Delete Template
+          </button>
+        </div>
+      <% else %>
+        <%!-- Cannot Delete - Referenced by Rules --%>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-xl font-bold flex items-center gap-2" style="color: var(--text-primary)">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              class="w-6 h-6"
+              style="color: #f59e0b"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Cannot Delete Template
+          </h3>
+          <button class="btn btn-sm btn-circle btn-ghost" phx-click="cancel_delete">✕</button>
+        </div>
+        <p class="mb-4" style="color: var(--text-secondary)">
+          The template
+          <span class="font-bold" style="color: var(--text-primary)">
+            {@template_to_delete.template_id}
+          </span>
+          is currently being used by {length(@delete_referencing_rules)} rule(s). Please remove it from these rules first:
+        </p>
+        <div class="max-h-96 overflow-y-auto">
+          <div class="space-y-2">
+            <%= for rule <- @delete_referencing_rules do %>
+              <div
+                class="p-4 rounded-lg flex items-center justify-between"
+                style="background-color: var(--secondary)"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="h-10 w-10 rounded-lg flex items-center justify-center"
+                    style="background-color: var(--primary)"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      class="w-5 h-5"
+                      style="color: #3b82f6"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M4.606 12.97a.75.75 0 01-.134 1.051 2.494 2.494 0 00-.93 2.437 2.494 2.494 0 002.437-.93.75.75 0 111.186.918 3.995 3.995 0 01-4.482 1.332.75.75 0 01-.461-.461 3.994 3.994 0 011.332-4.482.75.75 0 011.052.134z"
+                        clip-rule="evenodd"
+                      />
+                      <path
+                        fill-rule="evenodd"
+                        d="M5.752 12A13.07 13.07 0 008 14.248v4.002c0 .414.336.75.75.75a5 5 0 004.797-6.414 12.984 12.984 0 005.45-10.848.75.75 0 00-.735-.735 12.984 12.984 0 00-10.849 5.45A5 5 0 001 11.25c.001.414.337.75.751.75h4.002zM13 9a2 2 0 100-4 2 2 0 000 4z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="font-semibold" style="color: var(--text-primary)">
+                      {rule.name}
+                    </div>
+                    <%= if rule.is_enabled do %>
+                      <span
+                        class="text-xs px-2 py-0.5 rounded"
+                        style="background-color: rgba(34, 197, 94, 0.2); color: #22c55e"
+                      >
+                        Enabled
+                      </span>
+                    <% else %>
+                      <span
+                        class="text-xs px-2 py-0.5 rounded"
+                        style="background-color: rgba(107, 114, 128, 0.2); color: #6b7280"
+                      >
+                        Disabled
+                      </span>
+                    <% end %>
+                  </div>
+                </div>
+                <a
+                  href={~p"/dashboard/rules?ws=#{@current_workspace_id}"}
+                  class="px-3 py-1.5 rounded-lg text-sm font-semibold"
+                  style="background-color: rgba(59, 130, 246, 0.2); color: #3b82f6"
+                >
+                  Edit Rule
+                </a>
+              </div>
+            <% end %>
+          </div>
+        </div>
+        <div class="flex justify-end mt-6">
+          <button
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: var(--secondary); color: var(--text-primary)"
+            phx-click="cancel_delete"
+          >
+            Close
+          </button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+<%!-- Referencing Rules Modal --%>
+<%= if @rules_modal_open do %>
+  <div class="modal modal-open">
+    <div class="modal-box max-w-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-bold flex items-center gap-2" style="color: var(--text-primary)">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            class="w-6 h-6"
+            style="color: #3b82f6"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M4.606 12.97a.75.75 0 01-.134 1.051 2.494 2.494 0 00-.93 2.437 2.494 2.494 0 002.437-.93.75.75 0 111.186.918 3.995 3.995 0 01-4.482 1.332.75.75 0 01-.461-.461 3.994 3.994 0 011.332-4.482.75.75 0 011.052.134z"
+              clip-rule="evenodd"
+            />
+            <path
+              fill-rule="evenodd"
+              d="M5.752 12A13.07 13.07 0 008 14.248v4.002c0 .414.336.75.75.75a5 5 0 004.797-6.414 12.984 12.984 0 005.45-10.848.75.75 0 00-.735-.735 12.984 12.984 0 00-10.849 5.45A5 5 0 001 11.25c.001.414.337.75.751.75h4.002zM13 9a2 2 0 100-4 2 2 0 000 4z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          Rules Using "{@template_for_rules.template_id}"
+        </h3>
+        <button class="btn btn-sm btn-circle btn-ghost" phx-click="close_rules_modal">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <%= for rule <- @referencing_rules do %>
+          <div
+            class="p-4 rounded-lg flex items-center justify-between"
+            style="background-color: var(--secondary)"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="h-10 w-10 rounded-lg flex items-center justify-center"
+                style="background-color: var(--primary)"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  class="w-5 h-5"
+                  style="color: #3b82f6"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M4.606 12.97a.75.75 0 01-.134 1.051 2.494 2.494 0 00-.93 2.437 2.494 2.494 0 002.437-.93.75.75 0 111.186.918 3.995 3.995 0 01-4.482 1.332.75.75 0 01-.461-.461 3.994 3.994 0 011.332-4.482.75.75 0 011.052.134z"
+                    clip-rule="evenodd"
+                  />
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.752 12A13.07 13.07 0 008 14.248v4.002c0 .414.336.75.75.75a5 5 0 004.797-6.414 12.984 12.984 0 005.45-10.848.75.75 0 00-.735-.735 12.984 12.984 0 00-10.849 5.45A5 5 0 001 11.25c.001.414.337.75.751.75h4.002zM13 9a2 2 0 100-4 2 2 0 000 4z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+              <div>
+                <div class="font-semibold" style="color: var(--text-primary)">
+                  {rule.name}
+                </div>
+                <%= if rule.is_enabled do %>
+                  <span
+                    class="text-xs px-2 py-0.5 rounded"
+                    style="background-color: rgba(34, 197, 94, 0.2); color: #22c55e"
+                  >
+                    Enabled
+                  </span>
+                <% else %>
+                  <span
+                    class="text-xs px-2 py-0.5 rounded"
+                    style="background-color: rgba(107, 114, 128, 0.2); color: #6b7280"
+                  >
+                    Disabled
+                  </span>
+                <% end %>
+              </div>
+            </div>
+            <a
+              href={~p"/dashboard/rules?ws=#{@current_workspace_id}"}
+              class="px-3 py-1.5 rounded-lg text-sm font-semibold"
+              style="background-color: rgba(59, 130, 246, 0.2); color: #3b82f6"
+            >
+              View Rule
+            </a>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="flex justify-end mt-6">
+        <button
+          class="px-4 py-2 rounded-lg font-semibold text-sm"
+          style="background-color: var(--secondary); color: var(--text-primary)"
+          phx-click="close_rules_modal"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+<% end %>

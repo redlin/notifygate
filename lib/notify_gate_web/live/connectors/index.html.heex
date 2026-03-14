@@ -1,0 +1,1082 @@
+<div class="drawer lg:drawer-open">
+  <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" />
+
+  <div class="drawer-content flex flex-col">
+    <%!-- Topbar --%>
+    <.live_component
+      module={NotifyGateWeb.Components.UI.Topbar}
+      id="topbar"
+      page_title={@page_title}
+      workspace_name={@workspace_name}
+      workspaces={@workspaces}
+      current_workspace_id={@current_workspace_id}
+      current_user_email={@current_user_email}
+      current_user_initials={@current_user_initials}
+    />
+
+    <%!-- Flash Messages --%>
+    <%= if Phoenix.Flash.get(@flash, :info) do %>
+      <div class="p-4">
+        <.flash kind={:info} flash={@flash} />
+      </div>
+    <% end %>
+    <%= if Phoenix.Flash.get(@flash, :error) do %>
+      <div class="p-4">
+        <.flash kind={:error} flash={@flash} />
+      </div>
+    <% end %>
+    <%= if Phoenix.Flash.get(@flash, :warning) do %>
+      <div class="p-4">
+        <.flash kind={:warning} flash={@flash} />
+      </div>
+    <% end %>
+
+    <%!-- Main content --%>
+    <main class="flex-1 p-6 pt-20" style="background-color: var(--primary)">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="text-3xl font-extrabold" style="color: var(--text-primary)">Connectors</h1>
+          <p class="text-sm mt-1" style="color: var(--text-secondary)">
+            Manage notification channels and delivery endpoints
+          </p>
+        </div>
+        <button
+          class="px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all hover:scale-105"
+          style="background-color: var(--accent); color: var(--text-primary)"
+          phx-click="new_connector"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-5 h-5"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          New Connector
+        </button>
+      </div>
+
+      <%!-- Connectors grid --%>
+      <%= if @connectors == [] do %>
+        <div class="card rounded-2xl p-12">
+          <div class="flex flex-col items-center text-center">
+            <div
+              class="h-20 w-20 rounded-2xl flex items-center justify-center mb-4"
+              style="background-color: var(--secondary)"
+            >
+              <svg
+                viewBox="0 0 1024 1024"
+                fill="currentColor"
+                class="w-10 h-10"
+                style="color: var(--text-secondary)"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M598.624 553.376a32 32 0 0 0-45.28 0L480 626.72 397.248 544l73.376-73.376a32 32 0 1 0-45.28-45.28L352 498.784l-73.376-73.376a32 32 0 0 0-45.28 45.28l25.408 25.344-93.28 93.248a128 128 0 0 0 0 181.024l21.536 21.472-113.664 113.6a32 32 0 1 0 45.28 45.28l113.6-113.6 21.504 21.504a128 128 0 0 0 181.024 0l93.248-93.28 25.344 25.376a32.096 32.096 0 0 0 45.28 0 31.936 31.936 0 0 0 0-45.28L525.248 672l73.376-73.376a32 32 0 0 0 0-45.28z m-209.152 260a64 64 0 0 1-90.464 0l-88.256-88.384a64 64 0 0 1 0-90.464L304 541.248l178.752 178.752-93.28 93.376zM950.624 73.376a31.968 31.968 0 0 0-45.28 0l-113.6 113.6-21.44-21.504a128.192 128.192 0 0 0-181.056 0L496 258.752l-25.376-25.376a32 32 0 1 0-45.28 45.248l320 320a32.064 32.064 0 0 0 52.224-10.368 32 32 0 0 0-6.944-34.88l-25.376-25.376 93.28-93.248a128.032 128.032 0 0 0 0-181.024l-21.536-21.472 113.632-113.6a32 32 0 0 0 0-45.312z m-137.376 316L720 482.72 541.248 304l93.28-93.248a64 64 0 0 1 90.464 0l88.256 88a63.968 63.968 0 0 1 0 90.72v-0.096z" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary)">
+              No connectors yet
+            </h3>
+            <p class="mb-6" style="color: var(--text-secondary)">
+              Create your first connector to start sending notifications
+            </p>
+            <div class="flex gap-3 justify-center">
+              <.link
+                navigate={~p"/dashboard/setup"}
+                class="px-5 py-2.5 rounded-xl font-semibold text-sm transition-all hover:scale-105"
+                style="background-color: var(--accent); color: var(--text-primary)"
+              >
+                Quick Setup Guide
+              </.link>
+              <button
+                class="px-5 py-2.5 rounded-xl font-semibold text-sm transition-all hover:scale-105 border-2"
+                style="background-color: var(--primary); color: var(--text-primary); border-color: var(--accent)"
+                phx-click="new_connector"
+              >
+                Create Manually
+              </button>
+            </div>
+          </div>
+        </div>
+      <% else %>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div
+            :for={connector <- @connectors}
+            class="card rounded-2xl p-6 transition-all hover:scale-[1.02]"
+          >
+            <div class="flex flex-col h-full">
+              <%!-- Header --%>
+              <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="h-12 w-12 rounded-xl flex items-center justify-center"
+                    style="background-color: var(--secondary)"
+                  >
+                    <img
+                      src={connector_icon_path(connector.kind)}
+                      alt={to_string(connector.kind)}
+                      class="w-7 h-7"
+                    />
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-lg" style="color: var(--text-primary)">
+                      {connector.name}
+                    </h3>
+                    <span
+                      class="text-xs font-semibold capitalize px-2 py-0.5 rounded"
+                      style="background-color: var(--accent); color: var(--text-primary)"
+                    >
+                      {connector.kind}
+                    </span>
+                  </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    class="sr-only peer"
+                    phx-click="toggle_connector"
+                    phx-value-id={connector.id}
+                    checked={connector.is_enabled}
+                  />
+                  <div
+                    class="relative w-11 h-6 rounded-full transition-all"
+                    style={"background-color: #{if connector.is_enabled, do: "#22c55e", else: "#d1d5db"}"}
+                  >
+                    <div
+                      class="absolute top-0.5 left-0.5 bg-white rounded-full h-5 w-5 transition-transform"
+                      style={"transform: #{if connector.is_enabled, do: "translateX(20px)", else: "translateX(0)"}"}
+                    >
+                    </div>
+                  </div>
+                </label>
+              </div>
+              <%!-- Status Badge --%>
+              <div class="mb-4 flex items-center gap-2 flex-wrap">
+                <%= if connector.is_enabled do %>
+                  <span
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1"
+                    style="background-color: rgba(34, 197, 94, 0.1); color: #22c55e"
+                  >
+                    <span class="h-1.5 w-1.5 rounded-full bg-current"></span> Active
+                  </span>
+                <% else %>
+                  <span
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1"
+                    style="background-color: var(--secondary); color: var(--text-secondary)"
+                  >
+                    <span class="h-1.5 w-1.5 rounded-full bg-current"></span> Inactive
+                  </span>
+                <% end %>
+                <%!-- Rule Reference Badge --%>
+                <%= if Map.get(connector, :rule_count, 0) > 0 do %>
+                  <button
+                    phx-click="show_referencing_rules"
+                    phx-value-id={connector.id}
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer hover:opacity-80 transition-opacity"
+                    style="background-color: rgba(59, 130, 246, 0.1); color: #3b82f6"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      class="w-3.5 h-3.5"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M5.625 1.5H9a3.75 3.75 0 013.75 3.75v1.875c0 1.036.84 1.875 1.875 1.875H16.5a3.75 3.75 0 013.75 3.75v7.875c0 1.035-.84 1.875-1.875 1.875H5.625a1.875 1.875 0 01-1.875-1.875V3.375c0-1.036.84-1.875 1.875-1.875zm6.905 9.97a.75.75 0 00-1.06 0l-3 3a.75.75 0 101.06 1.06l1.72-1.72V18a.75.75 0 001.5 0v-4.19l1.72 1.72a.75.75 0 101.06-1.06l-3-3z"
+                        clip-rule="evenodd"
+                      />
+                      <path d="M14.25 5.25a5.23 5.23 0 00-1.279-3.434 9.768 9.768 0 016.963 6.963A5.23 5.23 0 0016.5 7.5h-1.875a.375.375 0 01-.375-.375V5.25z" />
+                    </svg>
+                    Used by {Map.get(connector, :rule_count, 0)} rule(s)
+                  </button>
+                <% end %>
+              </div>
+              <%!-- Actions --%>
+              <div class="flex gap-2 justify-end">
+                <button
+                  class="px-3 py-2 rounded-lg transition-colors"
+                  style="color: #3b82f6; background-color: rgba(59, 130, 246, 0.1)"
+                  phx-click="edit_connector"
+                  phx-value-id={connector.id}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    class="w-4 h-4"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                    />
+                  </svg>
+                </button>
+                <button
+                  class="px-3 py-2 rounded-lg transition-colors"
+                  style="color: #ef4444; background-color: rgba(239, 68, 68, 0.1)"
+                  phx-click="show_delete_confirmation"
+                  phx-value-id={connector.id}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    class="w-4 h-4"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </main>
+  </div>
+
+  <%!-- Sidebar --%>
+  <.live_component
+    module={NotifyGateWeb.Components.UI.Sidebar}
+    id="sidebar"
+    active_path={@active_path}
+    workspace_name={@workspace_name}
+    workspaces={@workspaces}
+    current_workspace_id={@current_workspace_id}
+    current_user_email={@current_user_email}
+    current_user_initials={@current_user_initials}
+  />
+</div>
+
+<%!-- Form modal --%>
+<%= if @show_form do %>
+  <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto">
+    <div class="absolute inset-0 bg-black/50" phx-click="close_form"></div>
+    <div class="relative bg-base-100 rounded-2xl shadow-xl p-6 w-full max-w-2xl my-8 max-h-[90vh] overflow-y-auto">
+      <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary)">
+        {if @selected_connector, do: "Edit Connector", else: "New Connector"}
+      </h2>
+
+      <.form for={@form} phx-submit="save_connector" phx-change="update_form" class="space-y-6">
+        <%!-- Basic Information --%>
+        <div class="card rounded-xl" style="background-color: var(--secondary)">
+          <div class="card-body">
+            <div class="flex items-center justify-between mb-6">
+              <h3
+                class="text-lg font-bold"
+                style="color: var(--text-primary); line-height: 1.5rem; margin: 0; padding: 0"
+              >
+                Basic Information
+              </h3>
+              <label
+                class="flex items-center gap-3 cursor-pointer"
+                style="line-height: 1.5rem; margin: 0; padding: 0"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="2"
+                  stroke="currentColor"
+                  class="w-4 h-4"
+                  style="color: var(--text-secondary)"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"
+                  />
+                </svg>
+                <span
+                  class="text-sm font-medium"
+                  style="color: var(--text-secondary); line-height: 1.5rem"
+                >
+                  Enable
+                </span>
+                <input
+                  type="checkbox"
+                  name={@form[:is_enabled].name}
+                  value="true"
+                  checked={@form[:is_enabled].value}
+                  class="toggle toggle-success"
+                  style="vertical-align: middle"
+                />
+              </label>
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text" style="color: var(--text-secondary)">
+                  Connector Name <span class="text-error">*</span>
+                </span>
+              </label>
+              <.input
+                field={@form[:name]}
+                type="text"
+                placeholder="e.g., Production Slack Channel"
+                required
+              />
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text" style="color: var(--text-secondary)">
+                  Type <span class="text-error">*</span>
+                </span>
+              </label>
+              <input type="hidden" name={@form[:kind].name} value={@form[:kind].value} />
+              <div class="dropdown w-full" id="connector-type-dropdown">
+                <div
+                  tabindex="0"
+                  role="button"
+                  class="input input-bordered w-full flex items-center justify-between cursor-pointer"
+                  style="color: var(--text-primary)"
+                  id="connector-type-button"
+                >
+                  <div class="flex items-center gap-2">
+                    <%= if @form[:kind].value do %>
+                      <img
+                        src={connector_icon_path(String.to_atom(@form[:kind].value))}
+                        alt={@form[:kind].value}
+                        class="w-5 h-5"
+                      />
+                      <span class="capitalize">
+                        {String.replace(@form[:kind].value, "_", " ")}
+                      </span>
+                    <% else %>
+                      <span style="color: var(--text-secondary)">Select connector type...</span>
+                    <% end %>
+                  </div>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    class="w-4 h-4"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                    />
+                  </svg>
+                </div>
+                <ul
+                  tabindex="0"
+                  class="dropdown-content z-[1] menu p-2 shadow-xl rounded-box w-full mt-2 border"
+                  style="background-color: var(--primary); border-color: rgba(255, 255, 255, 0.1)"
+                >
+                  <%= for {kind, label, icon} <- [
+                    {:slack, "Slack", "/images/slack.svg"},
+                    {:discord, "Discord", "/images/discord.svg"},
+                    {:teams, "Microsoft Teams", "/images/teams.svg"},
+                    {:telegram, "Telegram", "/images/telegram.svg"},
+                    {:feishu, "Feishu (Lark)", "/images/feishu.svg"},
+                    {:email, "Email", "/images/email.svg"},
+                    {:webhook, "Webhook", "/images/webhook.svg"}
+                  ] do %>
+                    <li>
+                      <a
+                        phx-click="update_connector_type"
+                        phx-value-kind={to_string(kind)}
+                        class="flex items-center gap-3 hover:bg-opacity-50"
+                        style="color: var(--text-primary)"
+                        onclick="document.activeElement.blur()"
+                      >
+                        <img src={icon} alt={label} class="w-5 h-5" />
+                        <span>{label}</span>
+                      </a>
+                    </li>
+                  <% end %>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <%!-- Configuration --%>
+        <div class="card rounded-xl" style="background-color: var(--secondary)">
+          <div class="card-body">
+            <h3 class="card-title text-lg" style="color: var(--text-primary)">Configuration</h3>
+            <p class="text-sm mb-4" style="color: var(--text-secondary)">
+              Configure the connector-specific settings
+            </p>
+            <%!-- Slack Configuration --%>
+            <div
+              id="slack-config"
+              class="space-y-4"
+              style={"display: #{if @form[:kind].value == "slack", do: "block", else: "none"}"}
+            >
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    Webhook URL <span class="text-error">*</span>
+                  </span>
+                </label>
+                <.input
+                  field={@form[:slack_webhook_url]}
+                  type="text"
+                  placeholder="https://hooks.slack.com/services/..."
+                  required={@form[:kind].value == "slack"}
+                />
+                <label class="label">
+                  <span class="label-text-alt" style="color: var(--text-secondary)">
+                    Get this from Slack's Incoming Webhooks integration. The channel is configured in the webhook itself.
+                  </span>
+                </label>
+              </div>
+            </div>
+            <%!-- Discord Configuration --%>
+            <div
+              id="discord-config"
+              class="space-y-4"
+              style={"display: #{if @form[:kind].value == "discord", do: "block", else: "none"}"}
+            >
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    Webhook URL <span class="text-error">*</span>
+                  </span>
+                </label>
+                <.input
+                  field={@form[:discord_webhook_url]}
+                  type="text"
+                  placeholder="https://discord.com/api/webhooks/..."
+                  required={@form[:kind].value == "discord"}
+                />
+                <label class="label">
+                  <span class="label-text-alt" style="color: var(--text-secondary)">
+                    Get this from Discord Server Settings → Integrations → Webhooks
+                  </span>
+                </label>
+              </div>
+            </div>
+            <%!-- Email Configuration --%>
+            <div
+              id="email-config"
+              class="space-y-4"
+              style={"display: #{if @form[:kind].value == "email", do: "block", else: "none"}"}
+            >
+              <div class="grid grid-cols-2 gap-4">
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text" style="color: var(--text-secondary)">
+                      From
+                    </span>
+                  </label>
+                  <input
+                    type="hidden"
+                    name={@form[:email_from].name}
+                    value="alerts@notifygate.io"
+                  />
+                  <div
+                    class="input input-bordered flex items-center cursor-not-allowed opacity-70"
+                    style="color: var(--text-secondary); background-color: var(--primary)"
+                  >
+                    alerts@notifygate.io
+                  </div>
+                </div>
+
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text" style="color: var(--text-secondary)">
+                      To <span class="text-error">*</span>
+                    </span>
+                  </label>
+                  <.input
+                    field={@form[:email_to]}
+                    type="text"
+                    placeholder="team@yourapp.com, dev@yourapp.com"
+                    required={@form[:kind].value == "email"}
+                  />
+                  <label class="label">
+                    <span class="label-text-alt" style="color: var(--text-secondary)">
+                      Comma or semicolon separated
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <%!-- Webhook Configuration --%>
+            <div
+              id="webhook-config"
+              class="space-y-4"
+              style={"display: #{if @form[:kind].value == "webhook", do: "block", else: "none"}"}
+            >
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    URL <span class="text-error">*</span>
+                  </span>
+                </label>
+                <.input
+                  field={@form[:webhook_url]}
+                  type="url"
+                  placeholder="https://api.yourapp.com/webhooks/notify"
+                  required={@form[:kind].value == "webhook"}
+                />
+              </div>
+
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">Method</span>
+                </label>
+                <.input
+                  field={@form[:webhook_method]}
+                  type="select"
+                  options={[
+                    {"POST", "POST"},
+                    {"GET", "GET"},
+                    {"PUT", "PUT"}
+                  ]}
+                />
+              </div>
+
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    Custom Headers (Optional)
+                  </span>
+                </label>
+                <.input
+                  field={@form[:webhook_headers]}
+                  type="textarea"
+                  rows="3"
+                  placeholder="Authorization: Bearer token"
+                  class="font-mono text-sm"
+                />
+                <label class="label">
+                  <span class="label-text-alt" style="color: var(--text-secondary)">
+                    One header per line: Header-Name: value
+                  </span>
+                </label>
+              </div>
+            </div>
+            <%!-- Feishu Configuration --%>
+            <div
+              id="feishu-config"
+              class="space-y-4"
+              style={"display: #{if @form[:kind].value == "feishu", do: "block", else: "none"}"}
+            >
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    Webhook URL <span class="text-error">*</span>
+                  </span>
+                </label>
+                <.input
+                  field={@form[:feishu_webhook_url]}
+                  type="text"
+                  placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..."
+                  required={@form[:kind].value == "feishu"}
+                />
+                <label class="label">
+                  <span class="label-text-alt" style="color: var(--text-secondary)">
+                    Get this from Feishu Bot Settings → Webhook URL
+                  </span>
+                </label>
+              </div>
+            </div>
+            <%!-- Push Notification Configuration --%>
+            <div
+              id="push-config"
+              class="space-y-4"
+              style={"display: #{if @form[:kind].value == "push", do: "block", else: "none"}"}
+            >
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    Provider <span class="text-error">*</span>
+                  </span>
+                </label>
+                <.input
+                  field={@form[:push_provider]}
+                  type="text"
+                  placeholder="firebase, apns, etc."
+                  required={@form[:kind].value == "push"}
+                />
+              </div>
+
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    API Key <span class="text-error">*</span>
+                  </span>
+                </label>
+                <.input
+                  field={@form[:push_api_key]}
+                  type="password"
+                  placeholder="Your API key"
+                  required={@form[:kind].value == "push"}
+                />
+              </div>
+
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    API Secret (Optional)
+                  </span>
+                </label>
+                <.input
+                  field={@form[:push_api_secret]}
+                  type="password"
+                  placeholder="Your API secret"
+                />
+              </div>
+            </div>
+            <%!-- Microsoft Teams Configuration --%>
+            <div
+              id="teams-config"
+              class="space-y-4"
+              style={"display: #{if @form[:kind].value == "teams", do: "block", else: "none"}"}
+            >
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    Workflow Webhook URL <span class="text-error">*</span>
+                  </span>
+                </label>
+                <.input
+                  field={@form[:teams_webhook_url]}
+                  type="text"
+                  placeholder="https://prod-XX.westus.logic.azure.com:443/workflows/..."
+                  required={@form[:kind].value == "teams"}
+                />
+                <label class="label">
+                  <span class="label-text-alt" style="color: var(--text-secondary)">
+                    Create a workflow: Teams Channel → Workflows → Post to a channel when a webhook request is received
+                  </span>
+                </label>
+              </div>
+            </div>
+            <%!-- Telegram Configuration --%>
+            <div
+              id="telegram-config"
+              class="space-y-4"
+              style={"display: #{if @form[:kind].value == "telegram", do: "block", else: "none"}"}
+            >
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    Bot Token <span class="text-error">*</span>
+                  </span>
+                </label>
+                <.input
+                  field={@form[:telegram_bot_token]}
+                  type="text"
+                  placeholder="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
+                  required={@form[:kind].value == "telegram"}
+                />
+                <label class="label">
+                  <span class="label-text-alt" style="color: var(--text-secondary)">
+                    Create a bot with @BotFather and get the token
+                  </span>
+                </label>
+              </div>
+
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text" style="color: var(--text-secondary)">
+                    Chat ID <span class="text-error">*</span>
+                  </span>
+                </label>
+                <.input
+                  field={@form[:telegram_chat_id]}
+                  type="text"
+                  placeholder="-1001234567890"
+                  required={@form[:kind].value == "telegram"}
+                />
+                <label class="label">
+                  <span class="label-text-alt" style="color: var(--text-secondary)">
+                    Chat ID for group/channel (use @userinfobot to get it)
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <%!-- Form Actions --%>
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: var(--secondary); color: var(--text-primary)"
+            phx-click="close_form"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: var(--accent); color: var(--text-primary)"
+          >
+            {if @selected_connector, do: "Update Connector", else: "Create Connector"}
+          </button>
+        </div>
+      </.form>
+    </div>
+  </div>
+<% end %>
+<%!-- Referencing Rules Modal --%>
+<%= if @show_rules_modal do %>
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center"
+    style="background-color: rgba(0, 0, 0, 0.5)"
+  >
+    <div
+      class="rounded-2xl p-6 max-w-2xl w-full mx-4"
+      style="background-color: var(--primary)"
+      phx-click-away="close_rules_modal"
+    >
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold" style="color: var(--text-primary)">
+          Rules Using This Connector
+        </h3>
+        <button
+          phx-click="close_rules_modal"
+          class="p-2 rounded-lg hover:bg-opacity-10 transition-colors"
+          style="color: var(--text-secondary); background-color: transparent"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-5 h-5"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mb-6">
+        <p class="text-sm mb-4" style="color: var(--text-secondary)">
+          This connector is referenced by the following rules. Remove it from these rules before deleting the connector.
+        </p>
+
+        <div class="space-y-2">
+          <%= for rule <- @referencing_rules do %>
+            <div
+              class="p-4 rounded-lg flex items-center justify-between"
+              style="background-color: var(--secondary)"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="h-10 w-10 rounded-lg flex items-center justify-center"
+                  style="background-color: var(--primary); color: var(--accent)"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    class="w-5 h-5"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M2.625 6.75a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0zm4.875 0A.75.75 0 018.25 6h12a.75.75 0 010 1.5h-12a.75.75 0 01-.75-.75zM2.625 12a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0zM7.5 12a.75.75 0 01.75-.75h12a.75.75 0 010 1.5h-12A.75.75 0 017.5 12zm-4.875 5.25a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0zm4.875 0a.75.75 0 01.75-.75h12a.75.75 0 010 1.5h-12a.75.75 0 01-.75-.75z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-semibold" style="color: var(--text-primary)">{rule.name}</div>
+                  <div class="text-xs" style="color: var(--text-secondary)">
+                    Priority: {rule.priority} • {if rule.is_enabled,
+                      do: "Enabled",
+                      else: "Disabled"}
+                  </div>
+                </div>
+              </div>
+              <.link
+                navigate={~p"/dashboard/rules"}
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold hover:opacity-80 transition-opacity"
+                style="background-color: rgba(59, 130, 246, 0.1); color: #3b82f6"
+              >
+                View Rule
+              </.link>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3">
+        <button
+          phx-click="close_rules_modal"
+          class="px-4 py-2 rounded-lg font-semibold text-sm"
+          style="background-color: var(--secondary); color: var(--text-primary)"
+        >
+          Close
+        </button>
+        <.link
+          navigate={~p"/dashboard/rules"}
+          class="px-4 py-2 rounded-lg font-semibold text-sm inline-block"
+          style="background-color: var(--accent); color: var(--text-primary)"
+        >
+          Go to Rules
+        </.link>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<%!-- Delete Confirmation Modal --%>
+<%= if @delete_modal_open do %>
+  <div class="modal modal-open">
+    <div class="modal-box max-w-2xl">
+      <%= if Enum.empty?(@delete_referencing_rules) do %>
+        <%!-- Confirmation Dialog --%>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-lg" style="color: var(--text-primary)">
+            Delete Connector
+          </h3>
+          <button
+            phx-click="close_delete_modal"
+            class="p-2 rounded-lg hover:bg-opacity-10 transition-colors"
+            style="color: var(--text-secondary); background-color: transparent"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="2"
+              stroke="currentColor"
+              class="w-5 h-5"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <p class="py-4" style="color: var(--text-secondary)">
+          Are you sure you want to delete the connector <span
+            class="font-semibold"
+            style="color: var(--text-primary)"
+          >
+            {@connector_to_delete.name}
+          </span>?
+          This action cannot be undone.
+        </p>
+        <div class="modal-action">
+          <button
+            phx-click="close_delete_modal"
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: var(--secondary); color: var(--text-primary)"
+          >
+            Cancel
+          </button>
+          <button
+            phx-click="confirm_delete_connector"
+            phx-value-id={@connector_to_delete.id}
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: #ef4444; color: white"
+          >
+            Delete
+          </button>
+        </div>
+      <% else %>
+        <%!-- Cannot Delete - Show Error --%>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-lg" style="color: #ef4444">
+            Cannot Delete Connector
+          </h3>
+          <button
+            phx-click="close_delete_modal"
+            class="p-2 rounded-lg hover:bg-opacity-10 transition-colors"
+            style="color: var(--text-secondary); background-color: transparent"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="2"
+              stroke="currentColor"
+              class="w-5 h-5"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <p class="py-4" style="color: var(--text-secondary)">
+          The connector
+          <span class="font-semibold" style="color: var(--text-primary)">
+            {@connector_to_delete.name}
+          </span>
+          is currently being used by {length(@delete_referencing_rules)} rule(s). Please remove it from these rules first:
+        </p>
+        <div class="max-h-96 overflow-y-auto">
+          <div class="space-y-2">
+            <%= for rule <- @delete_referencing_rules do %>
+              <div
+                class="p-4 rounded-lg flex items-center justify-between"
+                style="background-color: var(--secondary)"
+              >
+                <div class="flex-1">
+                  <div class="font-semibold" style="color: var(--text-primary)">
+                    {rule.name}
+                  </div>
+                </div>
+                <.link
+                  navigate={~p"/dashboard/rules"}
+                  class="px-3 py-1.5 rounded-lg text-sm font-semibold ml-4"
+                  style="background-color: var(--accent); color: var(--text-primary)"
+                >
+                  Edit Rule
+                </.link>
+              </div>
+            <% end %>
+          </div>
+        </div>
+        <div class="modal-action">
+          <button
+            phx-click="close_delete_modal"
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: var(--secondary); color: var(--text-primary)"
+          >
+            Close
+          </button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+<%!-- Disable Confirmation Modal --%>
+<%= if @disable_modal_open do %>
+  <div class="modal modal-open">
+    <div class="modal-box max-w-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg flex items-center gap-2" style="color: #f59e0b">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-6 h-6"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+            />
+          </svg>
+          Disable Connector Warning
+        </h3>
+        <button
+          phx-click="close_disable_modal"
+          class="p-2 rounded-lg hover:bg-opacity-10 transition-colors"
+          style="color: var(--text-secondary); background-color: transparent"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-5 h-5"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div
+        class="mb-4 p-4 rounded-lg"
+        style="background-color: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3)"
+      >
+        <p class="text-sm" style="color: var(--text-secondary)">
+          The connector
+          <span class="font-semibold" style="color: var(--text-primary)">
+            {@connector_to_disable.name}
+          </span>
+          is currently being used by <span class="font-bold" style="color: #f59e0b">
+            {length(@disable_referencing_rules)} rule(s)
+          </span>.
+        </p>
+      </div>
+
+      <p class="mb-4" style="color: var(--text-secondary)">
+        If you disable this connector, notifications from these rules will fail. The rules will continue to match events, but will not be able to send notifications through this connector.
+      </p>
+
+      <div class="max-h-64 overflow-y-auto mb-6">
+        <div class="space-y-2">
+          <%= for rule <- @disable_referencing_rules do %>
+            <div
+              class="p-3 rounded-lg flex items-center justify-between"
+              style="background-color: var(--secondary)"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="h-8 w-8 rounded-lg flex items-center justify-center"
+                  style="background-color: var(--primary); color: var(--accent)"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    class="w-4 h-4"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M2.625 6.75a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0zm4.875 0A.75.75 0 018.25 6h12a.75.75 0 010 1.5h-12a.75.75 0 01-.75-.75zM2.625 12a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0zM7.5 12a.75.75 0 01.75-.75h12a.75.75 0 010 1.5h-12A.75.75 0 017.5 12zm-4.875 5.25a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0zm4.875 0a.75.75 0 01.75-.75h12a.75.75 0 010 1.5h-12a.75.75 0 01-.75-.75z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-semibold text-sm" style="color: var(--text-primary)">
+                    {rule.name}
+                  </div>
+                  <div class="text-xs" style="color: var(--text-secondary)">
+                    Priority: {rule.priority} • {if rule.is_enabled,
+                      do: "Enabled",
+                      else: "Disabled"}
+                  </div>
+                </div>
+              </div>
+              <.link
+                navigate={~p"/dashboard/rules"}
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold hover:opacity-80 transition-opacity"
+                style="background-color: rgba(59, 130, 246, 0.1); color: #3b82f6"
+              >
+                View
+              </.link>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="modal-action">
+        <button
+          phx-click="close_disable_modal"
+          class="px-4 py-2 rounded-lg font-semibold text-sm"
+          style="background-color: var(--secondary); color: var(--text-primary)"
+        >
+          Cancel
+        </button>
+        <button
+          phx-click="confirm_disable_connector"
+          phx-value-id={@connector_to_disable.id}
+          class="px-4 py-2 rounded-lg font-semibold text-sm"
+          style="background-color: #f59e0b; color: white"
+        >
+          Disable Anyway
+        </button>
+      </div>
+    </div>
+  </div>
+<% end %>

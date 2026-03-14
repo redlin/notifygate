@@ -1,0 +1,539 @@
+<div class="drawer lg:drawer-open">
+  <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" />
+
+  <div class="drawer-content flex flex-col">
+    <%!-- Topbar --%>
+    <.live_component
+      module={NotifyGateWeb.Components.UI.Topbar}
+      id="topbar"
+      page_title={@page_title}
+      workspace_name={@workspace_name}
+      workspaces={@workspaces}
+      current_workspace_id={@current_workspace_id}
+      current_user_email={@current_user_email}
+      current_user_initials={@current_user_initials}
+    />
+
+    <%!-- Main content --%>
+    <main class="flex-1 p-6 pt-20" style="background-color: var(--primary)">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="text-3xl font-extrabold" style="color: var(--text-primary)">
+            Activity Logs
+          </h1>
+          <p class="text-sm mt-1" style="color: var(--text-secondary)">
+            View system activities, user actions, and automated operations
+          </p>
+        </div>
+      </div>
+
+      <%!-- Filters --%>
+      <div class="card rounded-2xl p-4 mb-6">
+        <form phx-submit="filter">
+          <div class="flex gap-4 flex-wrap items-end">
+            <%!-- Actor Type Filter --%>
+            <div class="flex-1 min-w-[200px]">
+              <label class="text-xs font-semibold mb-2 block" style="color: var(--text-secondary)">
+                Actor Type
+              </label>
+              <select
+                class="select w-full rounded-lg text-sm"
+                style="background-color: var(--secondary); color: var(--text-primary); border: 1px solid var(--border-color)"
+                name="actor_type"
+              >
+                <option value="all" selected={@filter_actor_type == "all"}>All Types</option>
+                <option value="worker" selected={@filter_actor_type == "worker"}>Worker</option>
+                <option value="user" selected={@filter_actor_type == "user"}>User</option>
+                <option value="api" selected={@filter_actor_type == "api"}>API</option>
+                <option value="webhook" selected={@filter_actor_type == "webhook"}>
+                  Webhook
+                </option>
+              </select>
+            </div>
+
+            <%!-- Status Filter --%>
+            <div class="flex-1 min-w-[200px]">
+              <label class="text-xs font-semibold mb-2 block" style="color: var(--text-secondary)">
+                Status
+              </label>
+              <select
+                class="select w-full rounded-lg text-sm"
+                style="background-color: var(--secondary); color: var(--text-primary); border: 1px solid var(--border-color)"
+                name="status"
+              >
+                <option value="all" selected={@filter_status == "all"}>All Statuses</option>
+                <option value="success" selected={@filter_status == "success"}>Success</option>
+                <option value="failed" selected={@filter_status == "failed"}>Failed</option>
+                <option value="partial" selected={@filter_status == "partial"}>Partial</option>
+              </select>
+            </div>
+
+            <%!-- Action Search --%>
+            <div class="flex-1 min-w-[200px]">
+              <label class="text-xs font-semibold mb-2 block" style="color: var(--text-secondary)">
+                Action
+              </label>
+              <input
+                type="text"
+                class="input w-full rounded-lg text-sm"
+                style="background-color: var(--secondary); color: var(--text-primary); border: 1px solid var(--border-color)"
+                placeholder="Search action..."
+                name="action"
+                value={@filter_action}
+              />
+            </div>
+
+            <%!-- Search Button --%>
+            <div class="flex-shrink-0">
+              <button
+                type="submit"
+                class="px-6 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all hover:scale-105"
+                style="background-color: var(--accent); color: var(--text-primary)"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="2"
+                  stroke="currentColor"
+                  class="w-5 h-5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+                  />
+                </svg>
+                Filter
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <%!-- Activity Logs Table --%>
+      <div class="card rounded-2xl overflow-hidden">
+        <%= if @activity_logs == [] do %>
+          <div class="p-12 text-center">
+            <div class="text-6xl mb-4">📊</div>
+            <p class="text-lg font-semibold mb-2" style="color: var(--text-primary)">
+              No activity logs found
+            </p>
+            <p class="text-sm" style="color: var(--text-secondary)">
+              Activity logs will appear here as actions are performed
+            </p>
+          </div>
+        <% else %>
+          <div class="overflow-x-auto">
+            <table class="table w-full">
+              <thead style="background-color: var(--secondary)">
+                <tr>
+                  <th
+                    class="text-xs font-semibold uppercase tracking-wider"
+                    style="color: var(--text-secondary)"
+                  >
+                    Time
+                  </th>
+                  <th
+                    class="text-xs font-semibold uppercase tracking-wider"
+                    style="color: var(--text-secondary)"
+                  >
+                    Actor
+                  </th>
+                  <th
+                    class="text-xs font-semibold uppercase tracking-wider"
+                    style="color: var(--text-secondary)"
+                  >
+                    Action
+                  </th>
+                  <th
+                    class="text-xs font-semibold uppercase tracking-wider"
+                    style="color: var(--text-secondary)"
+                  >
+                    Resource
+                  </th>
+                  <th
+                    class="text-xs font-semibold uppercase tracking-wider"
+                    style="color: var(--text-secondary)"
+                  >
+                    Status
+                  </th>
+                  <th
+                    class="text-xs font-semibold uppercase tracking-wider"
+                    style="color: var(--text-secondary)"
+                  >
+                    Duration
+                  </th>
+                  <th
+                    class="text-xs font-semibold uppercase tracking-wider"
+                    style="color: var(--text-secondary)"
+                  >
+                    Details
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <%= for log <- @activity_logs do %>
+                  <tr
+                    class="hover:bg-opacity-50 transition-colors cursor-pointer"
+                    style="border-bottom: 1px solid var(--border-color)"
+                    phx-click="show_log_details"
+                    phx-value-id={log.id}
+                  >
+                    <td class="text-sm" style="color: var(--text-primary)">
+                      <div class="font-mono text-xs">
+                        <span class="client-datetime" data-utc={log.occurred_at}>
+                          {Calendar.strftime(log.occurred_at, "%Y-%m-%d %H:%M:%S")}
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="flex items-center gap-2">
+                        <.icon name={actor_type_icon(log.actor_type)} class="w-4 h-4" />
+                        <span
+                          class="px-2 py-1 rounded text-xs font-semibold"
+                          style={actor_type_badge_style(log.actor_type)}
+                        >
+                          {log.actor_type}
+                        </span>
+                      </div>
+                    </td>
+                    <td class="text-sm font-medium" style="color: var(--text-primary)">
+                      {log.action}
+                    </td>
+                    <td class="text-sm" style="color: var(--text-secondary)">
+                      {log.resource_type || "—"}
+                    </td>
+                    <td>
+                      <span
+                        class="px-2 py-1 rounded text-xs font-semibold"
+                        style={status_badge_style(log.status)}
+                      >
+                        {log.status}
+                      </span>
+                    </td>
+                    <td class="text-sm font-mono" style="color: var(--text-secondary)">
+                      <%= if log.duration_ms do %>
+                        {log.duration_ms}ms
+                      <% else %>
+                        —
+                      <% end %>
+                    </td>
+                    <td>
+                      <button
+                        class="btn btn-sm btn-ghost"
+                        style="color: var(--accent)"
+                        phx-click="show_log_details"
+                        phx-value-id={log.id}
+                      >
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+
+          <%!-- Pagination --%>
+          <%= if @total_count > @per_page do %>
+            <div
+              class="p-4 flex justify-between items-center"
+              style="border-top: 1px solid var(--border-color)"
+            >
+              <div class="text-sm" style="color: var(--text-secondary)">
+                Showing {(@page - 1) * @per_page + 1} to {min(@page * @per_page, @total_count)} of {@total_count} logs
+              </div>
+
+              <div class="flex gap-2">
+                <%= if @page > 1 do %>
+                  <button
+                    phx-click="goto_page"
+                    phx-value-page={@page - 1}
+                    class="btn btn-sm"
+                    style="background-color: var(--secondary); color: var(--text-primary)"
+                  >
+                    Previous
+                  </button>
+                <% end %>
+
+                <% total_pages = ceil(@total_count / @per_page) %>
+                <%= for page_num <- page_range(@page, total_pages) do %>
+                  <button
+                    phx-click="goto_page"
+                    phx-value-page={page_num}
+                    class={[
+                      "btn btn-sm",
+                      if(@page == page_num,
+                        do: "font-bold",
+                        else: ""
+                      )
+                    ]}
+                    style={
+                      if @page == page_num,
+                        do: "background-color: var(--accent); color: var(--text-primary)",
+                        else: "background-color: var(--secondary); color: var(--text-primary)"
+                    }
+                  >
+                    {page_num}
+                  </button>
+                <% end %>
+
+                <%= if @page < total_pages do %>
+                  <button
+                    phx-click="goto_page"
+                    phx-value-page={@page + 1}
+                    class="btn btn-sm"
+                    style="background-color: var(--secondary); color: var(--text-primary)"
+                  >
+                    Next
+                  </button>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    </main>
+  </div>
+
+  <%!-- Sidebar --%>
+  <.live_component
+    module={NotifyGateWeb.Components.UI.Sidebar}
+    id="sidebar"
+    active_path={@active_path}
+    workspace_name={@workspace_name}
+    workspaces={@workspaces}
+    current_workspace_id={@current_workspace_id}
+    current_user_email={@current_user_email}
+    current_user_initials={@current_user_initials}
+  />
+</div>
+
+<%!-- Log Details Modal --%>
+<%= if @selected_log do %>
+  <div
+    class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+    phx-click="close_log_details"
+  >
+    <div
+      class="card rounded-2xl p-6 max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+      phx-click="stop_propagation"
+      style="background-color: var(--secondary)"
+    >
+      <div class="flex justify-between items-start mb-6">
+        <div>
+          <h2 class="text-2xl font-bold mb-2" style="color: var(--text-primary)">
+            Activity Log Details
+          </h2>
+          <p class="text-sm" style="color: var(--text-secondary)">
+            ID: {String.slice(@selected_log.id, 0, 8)}...
+          </p>
+        </div>
+        <button
+          phx-click="close_log_details"
+          class="btn btn-sm btn-circle"
+          style="background-color: var(--primary)"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <%!-- Time --%>
+        <div>
+          <label
+            class="text-xs font-semibold uppercase tracking-wider mb-1 block"
+            style="color: var(--text-secondary)"
+          >
+            Occurred At
+          </label>
+          <p class="text-sm font-mono" style="color: var(--text-primary)">
+            <span class="client-datetime" data-utc={@selected_log.occurred_at}>
+              {Calendar.strftime(@selected_log.occurred_at, "%Y-%m-%d %H:%M:%S UTC")}
+            </span>
+          </p>
+        </div>
+
+        <%!-- Actor --%>
+        <div>
+          <label
+            class="text-xs font-semibold uppercase tracking-wider mb-1 block"
+            style="color: var(--text-secondary)"
+          >
+            Actor
+          </label>
+          <div class="flex items-center gap-2">
+            <.icon name={actor_type_icon(@selected_log.actor_type)} class="w-4 h-4" />
+            <span
+              class="px-2 py-1 rounded text-xs font-semibold"
+              style={actor_type_badge_style(@selected_log.actor_type)}
+            >
+              {@selected_log.actor_type}
+            </span>
+            <%= if @selected_log.actor_id do %>
+              <span class="text-xs font-mono" style="color: var(--text-secondary)">
+                ID: {String.slice(@selected_log.actor_id, 0, 8)}...
+              </span>
+            <% end %>
+          </div>
+        </div>
+
+        <%!-- Action --%>
+        <div>
+          <label
+            class="text-xs font-semibold uppercase tracking-wider mb-1 block"
+            style="color: var(--text-secondary)"
+          >
+            Action
+          </label>
+          <p class="text-sm font-medium" style="color: var(--text-primary)">
+            {@selected_log.action}
+          </p>
+        </div>
+
+        <%!-- Resource --%>
+        <%= if @selected_log.resource_type do %>
+          <div>
+            <label
+              class="text-xs font-semibold uppercase tracking-wider mb-1 block"
+              style="color: var(--text-secondary)"
+            >
+              Resource
+            </label>
+            <div class="flex items-center gap-2">
+              <span class="text-sm" style="color: var(--text-primary)">
+                {@selected_log.resource_type}
+              </span>
+              <%= if @selected_log.resource_id do %>
+                <span class="text-xs font-mono" style="color: var(--text-secondary)">
+                  ID: {String.slice(@selected_log.resource_id, 0, 8)}...
+                </span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <%!-- Status --%>
+        <div>
+          <label
+            class="text-xs font-semibold uppercase tracking-wider mb-1 block"
+            style="color: var(--text-secondary)"
+          >
+            Status
+          </label>
+          <span
+            class="px-2 py-1 rounded text-xs font-semibold"
+            style={status_badge_style(@selected_log.status)}
+          >
+            {@selected_log.status}
+          </span>
+        </div>
+
+        <%!-- Duration --%>
+        <%= if @selected_log.duration_ms do %>
+          <div>
+            <label
+              class="text-xs font-semibold uppercase tracking-wider mb-1 block"
+              style="color: var(--text-secondary)"
+            >
+              Duration
+            </label>
+            <p class="text-sm font-mono" style="color: var(--text-primary)">
+              {@selected_log.duration_ms}ms
+            </p>
+          </div>
+        <% end %>
+
+        <%!-- Error Message --%>
+        <%= if @selected_log.error_message do %>
+          <div>
+            <label
+              class="text-xs font-semibold uppercase tracking-wider mb-1 block"
+              style="color: var(--text-secondary)"
+            >
+              Error Message
+            </label>
+            <div
+              class="p-3 rounded-lg font-mono text-xs whitespace-pre-wrap"
+              style="background-color: var(--primary); color: var(--text-primary)"
+            >
+              {@selected_log.error_message}
+            </div>
+          </div>
+        <% end %>
+
+        <%!-- Metadata --%>
+        <%= if @selected_log.metadata != %{} do %>
+          <div>
+            <label
+              class="text-xs font-semibold uppercase tracking-wider mb-1 block"
+              style="color: var(--text-secondary)"
+            >
+              Metadata
+            </label>
+            <div
+              class="p-3 rounded-lg font-mono text-xs overflow-x-auto"
+              style="background-color: var(--primary); color: var(--text-primary)"
+            >
+              <pre>{Jason.encode!(@selected_log.metadata, pretty: true)}</pre>
+            </div>
+          </div>
+        <% end %>
+
+        <%!-- Request Context --%>
+        <%= if @selected_log.ip_address || @selected_log.user_agent do %>
+          <div>
+            <label
+              class="text-xs font-semibold uppercase tracking-wider mb-1 block"
+              style="color: var(--text-secondary)"
+            >
+              Request Context
+            </label>
+            <div class="space-y-2">
+              <%= if @selected_log.ip_address do %>
+                <div class="text-sm" style="color: var(--text-primary)">
+                  <span class="font-semibold">IP:</span>
+                  <span class="font-mono">{@selected_log.ip_address}</span>
+                </div>
+              <% end %>
+              <%= if @selected_log.user_agent do %>
+                <div class="text-sm" style="color: var(--text-primary)">
+                  <span class="font-semibold">User Agent:</span>
+                  <span class="font-mono text-xs">{@selected_log.user_agent}</span>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <%!-- Workspace --%>
+        <%= if @selected_log.workspace_id do %>
+          <div>
+            <label
+              class="text-xs font-semibold uppercase tracking-wider mb-1 block"
+              style="color: var(--text-secondary)"
+            >
+              Workspace
+            </label>
+            <p class="text-sm font-mono" style="color: var(--text-primary)">
+              {String.slice(@selected_log.workspace_id, 0, 8)}...
+            </p>
+          </div>
+        <% else %>
+          <div>
+            <label
+              class="text-xs font-semibold uppercase tracking-wider mb-1 block"
+              style="color: var(--text-secondary)"
+            >
+              Workspace
+            </label>
+            <p class="text-sm italic" style="color: var(--text-secondary)">
+              System-level activity
+            </p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

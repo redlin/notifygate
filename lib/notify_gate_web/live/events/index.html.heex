@@ -1,0 +1,1301 @@
+<div class="drawer lg:drawer-open">
+  <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" />
+
+  <div class="drawer-content flex flex-col">
+    <%!-- Topbar --%>
+    <.live_component
+      module={NotifyGateWeb.Components.UI.Topbar}
+      id="topbar"
+      page_title={@page_title}
+      workspace_name={@workspace_name}
+      workspaces={@workspaces}
+      current_workspace_id={@current_workspace_id}
+      current_user_email={@current_user_email}
+      current_user_initials={@current_user_initials}
+    />
+
+    <%!-- Main content --%>
+    <main class="flex-1 p-6 pt-20" style="background-color: var(--primary)">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h1 class="text-3xl font-extrabold" style="color: var(--text-primary)">All Events</h1>
+          <p class="text-sm mt-1" style="color: var(--text-secondary)">
+            View and manage all events received by NotifyGate
+          </p>
+        </div>
+      </div>
+
+      <%!-- Filters --%>
+      <div class="card rounded-2xl p-4 mb-6">
+        <form phx-submit="filter">
+          <div class="flex gap-4 flex-wrap items-end">
+            <%!-- Level Filter --%>
+            <div class="flex-1 min-w-[200px]">
+              <label class="text-xs font-semibold mb-2 block" style="color: var(--text-secondary)">
+                Level
+              </label>
+              <select
+                class="select w-full rounded-lg text-sm"
+                style="background-color: var(--secondary); color: var(--text-primary); border: 1px solid var(--border-color)"
+                name="level"
+              >
+                <option value="all" selected={@filter_level == "all"}>All Levels</option>
+                <option value="debug" selected={@filter_level == "debug"}>Debug</option>
+                <option value="info" selected={@filter_level == "info"}>Info</option>
+                <option value="notice" selected={@filter_level == "notice"}>Notice</option>
+                <option value="warn" selected={@filter_level == "warn"}>Warning</option>
+                <option value="error" selected={@filter_level == "error"}>Error</option>
+                <option value="critical" selected={@filter_level == "critical"}>Critical</option>
+                <option value="alert" selected={@filter_level == "alert"}>Alert</option>
+                <option value="emergency" selected={@filter_level == "emergency"}>
+                  Emergency
+                </option>
+              </select>
+            </div>
+
+            <%!-- Status Filter --%>
+            <div class="flex-1 min-w-[200px]">
+              <label class="text-xs font-semibold mb-2 block" style="color: var(--text-secondary)">
+                Status
+              </label>
+              <select
+                class="select w-full rounded-lg text-sm"
+                style="background-color: var(--secondary); color: var(--text-primary); border: 1px solid var(--border-color)"
+                name="status"
+              >
+                <option value="all" selected={@filter_status == "all"}>All Statuses</option>
+                <option value="open" selected={@filter_status == "open"}>Open</option>
+                <option value="acknowledged" selected={@filter_status == "acknowledged"}>
+                  Acknowledged
+                </option>
+                <option value="silenced" selected={@filter_status == "silenced"}>Silenced</option>
+                <option value="resolved" selected={@filter_status == "resolved"}>Resolved</option>
+              </select>
+            </div>
+
+            <%!-- Source Filter --%>
+            <div class="flex-1 min-w-[200px]">
+              <label class="text-xs font-semibold mb-2 block" style="color: var(--text-secondary)">
+                Source
+              </label>
+              <select
+                class="select w-full rounded-lg text-sm"
+                style="background-color: var(--secondary); color: var(--text-primary); border: 1px solid var(--border-color)"
+                name="source"
+              >
+                <option value="all" selected={@filter_source == "all"}>All Sources</option>
+                <option value="api-console" selected={@filter_source == "api-console"}>
+                  🧪 Test Events (API Console)
+                </option>
+                <option value="production" selected={@filter_source == "production"}>
+                  Production Events
+                </option>
+              </select>
+            </div>
+
+            <%!-- Search Filter --%>
+            <div class="flex-1 min-w-[200px]">
+              <label class="text-xs font-semibold mb-2 block" style="color: var(--text-secondary)">
+                Search
+              </label>
+              <input
+                type="text"
+                class="input w-full rounded-lg text-sm"
+                style="background-color: var(--secondary); color: var(--text-primary); border: 1px solid var(--border-color)"
+                placeholder="Search project, module, tags, title, content..."
+                name="search"
+                value={@filter_search}
+              />
+            </div>
+
+            <%!-- Search Button --%>
+            <div class="flex-shrink-0">
+              <button
+                type="submit"
+                class="px-6 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all hover:scale-105"
+                style="background-color: var(--accent); color: var(--text-primary)"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="2"
+                  stroke="currentColor"
+                  class="w-5 h-5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+                  />
+                </svg>
+                Search
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <%!-- Events list --%>
+      <div class="grid gap-4">
+        <%= if @events == [] do %>
+          <div class="card rounded-2xl p-12">
+            <div class="flex flex-col items-center text-center">
+              <div
+                class="h-20 w-20 rounded-2xl flex items-center justify-center mb-4"
+                style="background-color: var(--secondary)"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  class="w-10 h-10"
+                  style="color: var(--text-secondary)"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z"
+                  />
+                </svg>
+              </div>
+              <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary)">
+                No events found
+              </h3>
+              <p class="mb-6" style="color: var(--text-secondary)">
+                No events match the current filters or no events have been received yet
+              </p>
+            </div>
+          </div>
+        <% else %>
+          <div :for={event <- @events} class="card rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <%!-- Level Icon --%>
+              <div
+                class="flex-shrink-0 h-10 w-10 rounded-lg flex items-center justify-center"
+                style={
+                  "background-color: " <>
+                    case event.level do
+                      :critical -> "rgba(220, 38, 38, 0.2)"
+                      :error -> "rgba(249, 115, 22, 0.2)"
+                      :alert -> "rgba(185, 28, 28, 0.2)"
+                      :emergency -> "rgba(127, 29, 29, 0.2)"
+                      :warn -> "rgba(234, 179, 8, 0.2)"
+                      :info -> "rgba(98, 114, 255, 0.2)"
+                      :notice -> "rgba(6, 182, 212, 0.2)"
+                      :debug -> "rgba(107, 114, 128, 0.2)"
+                      _ -> "rgba(98, 114, 255, 0.2)"
+                    end
+                }
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d={
+                      case event.level do
+                        :critical ->
+                          "M12 8v4m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+
+                        :error ->
+                          "M12 8v4m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+
+                        :alert ->
+                          "M12 8v4m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+
+                        :emergency ->
+                          "M12 8v4m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+
+                        :warn ->
+                          "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3Z"
+
+                        _ ->
+                          "M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                      end
+                    }
+                    stroke={
+                      case event.level do
+                        :critical -> "#dc2626"
+                        :error -> "#f97316"
+                        :alert -> "#b91c1c"
+                        :emergency -> "#7f1d1d"
+                        :warn -> "#eab308"
+                        :info -> "#6272ff"
+                        _ -> "#6272ff"
+                      end
+                    }
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+
+              <%!-- Event Content --%>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                  <span class="text-sm font-semibold" style="color: var(--text-primary)">
+                    {event.title}
+                  </span>
+                  <span
+                    class="px-2 py-0.5 rounded text-xs"
+                    style={
+                      "background-color: " <>
+                        case event.level do
+                          :critical -> "rgba(220, 38, 38, 0.2)"
+                          :error -> "rgba(249, 115, 22, 0.2)"
+                          :alert -> "rgba(185, 28, 28, 0.2)"
+                          :emergency -> "rgba(127, 29, 29, 0.2)"
+                          :warn -> "rgba(234, 179, 8, 0.2)"
+                          :info -> "rgba(98, 114, 255, 0.2)"
+                          :notice -> "rgba(6, 182, 212, 0.2)"
+                          :debug -> "rgba(107, 114, 128, 0.2)"
+                          _ -> "rgba(98, 114, 255, 0.2)"
+                        end <>
+                        "; color: " <>
+                        case event.level do
+                          :critical -> "#dc2626"
+                          :error -> "#f97316"
+                          :alert -> "#b91c1c"
+                          :emergency -> "#7f1d1d"
+                          :warn -> "#eab308"
+                          :info -> "#6272ff"
+                          :notice -> "#06b6d4"
+                          :debug -> "#6b7280"
+                          _ -> "#6272ff"
+                        end
+                    }
+                  >
+                    {String.capitalize(to_string(event.level))}
+                  </span>
+                  <%= if event.status != :open do %>
+                    <span
+                      class="px-2 py-0.5 rounded text-xs"
+                      style={
+                        "background-color: " <>
+                          case event.status do
+                            :acknowledged -> "rgba(234, 179, 8, 0.2)"
+                            :resolved -> "rgba(34, 197, 94, 0.2)"
+                            :silenced -> "rgba(107, 114, 128, 0.2)"
+                            _ -> "rgba(59, 130, 246, 0.2)"
+                          end <>
+                          "; color: " <>
+                          case event.status do
+                            :acknowledged -> "#eab308"
+                            :resolved -> "#22c55e"
+                            :silenced -> "#6b7280"
+                            _ -> "#3b82f6"
+                          end
+                      }
+                    >
+                      {String.capitalize(to_string(event.status))}
+                    </span>
+                  <% end %>
+                  <%= if event.source == "api-console" do %>
+                    <span
+                      class="px-2 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1"
+                      style="background-color: rgba(251, 146, 60, 0.15); color: #f97316; border: 1px solid rgba(251, 146, 60, 0.3)"
+                      title="This event was sent from the API Console for testing"
+                    >
+                      🧪 Test
+                    </span>
+                  <% end %>
+                </div>
+                <div class="flex items-center gap-2">
+                  <p class="text-sm flex-1" style="color: var(--text-secondary)">
+                    {truncate(event.content, 100)}
+                  </p>
+                  <%= if event.count > 1 do %>
+                    <span class="text-xs whitespace-nowrap" style="color: var(--text-secondary)">
+                      ×{event.count}
+                    </span>
+                  <% end %>
+                </div>
+              </div>
+
+              <%!-- Date and Actions --%>
+              <div class="flex items-center gap-3 flex-shrink-0">
+                <div class="flex flex-col items-end gap-1">
+                  <.datetime
+                    value={event.occurred_at}
+                    format="short"
+                    class="text-xs whitespace-nowrap"
+                    style="color: var(--text-secondary)"
+                  />
+
+                  <%!-- Actions Icon Chain --%>
+                  <%= if extract_actions(event) != [] do %>
+                    <div class="flex items-center gap-1 flex-wrap justify-end">
+                      <%= for action <- extract_actions(event) do %>
+                        <%= case action.type do %>
+                          <% :route -> %>
+                            <%= for connector <- action.connectors do %>
+                              <img
+                                src={connector.icon_path}
+                                alt={connector.kind || "unknown"}
+                                class="w-4 h-4"
+                                title={"Route to " <> connector.name <> " (" <> (connector.kind || "unknown") <> ")"}
+                              />
+                            <% end %>
+                          <% :escalate -> %>
+                            <div
+                              class="flex items-center gap-1 px-1.5 py-0.5 rounded text-xs"
+                              style="background-color: rgba(234, 179, 8, 0.15); color: #eab308"
+                              title={"Escalate after " <> to_string(action.after_seconds) <> "s"}
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="2.5"
+                                stroke="currentColor"
+                                class="w-3 h-3"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                                />
+                              </svg>
+                              <span class="font-medium">{action.after_seconds}s</span>
+                            </div>
+                          <% :transform -> %>
+                            <div
+                              class="px-1.5 py-0.5 rounded text-xs"
+                              style="background-color: rgba(6, 182, 212, 0.15); color: #06b6d4"
+                              title="Transform event"
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="2.5"
+                                stroke="currentColor"
+                                class="w-3 h-3"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"
+                                />
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                />
+                              </svg>
+                            </div>
+                          <% :throttle -> %>
+                            <div
+                              class="flex items-center gap-1 px-1.5 py-0.5 rounded text-xs"
+                              style="background-color: rgba(249, 115, 22, 0.15); color: #f97316"
+                              title={"Throttle: " <> to_string(action.burst) <> " per " <> to_string(action.window_seconds) <> "s"}
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="2.5"
+                                stroke="currentColor"
+                                class="w-3 h-3"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                              </svg>
+                              <span class="font-medium">
+                                {action.burst}/{action.window_seconds}s
+                              </span>
+                            </div>
+                          <% :mute -> %>
+                            <div
+                              class="px-1.5 py-0.5 rounded text-xs"
+                              style="background-color: rgba(239, 68, 68, 0.15); color: #ef4444"
+                              title={"Mute event" <> if(action.reason != "", do: ": " <> action.reason, else: "")}
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="2.5"
+                                stroke="currentColor"
+                                class="w-3 h-3"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"
+                                />
+                              </svg>
+                            </div>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+
+                <div class="flex gap-2">
+                  <button
+                    class="p-2 rounded-lg transition-colors hover:bg-[var(--secondary)]"
+                    style="color: var(--text-secondary)"
+                    phx-click="show_event_details"
+                    phx-value-id={event.id}
+                    title="View Details"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="2"
+                      stroke="currentColor"
+                      class="w-5 h-5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
+                      />
+                    </svg>
+                  </button>
+                  <%= if event.status == :open do %>
+                    <button
+                      class="p-2 rounded-lg transition-colors"
+                      style="color: #3b82f6; background-color: rgba(59, 130, 246, 0.1)"
+                      phx-click="update_status"
+                      phx-value-id={event.id}
+                      phx-value-status="acknowledged"
+                      title="Acknowledge"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="2"
+                        stroke="currentColor"
+                        class="w-5 h-5"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M4.5 12.75l6 6 9-13.5"
+                        />
+                      </svg>
+                    </button>
+                  <% end %>
+                  <%= if event.status in [:open, :acknowledged] do %>
+                    <button
+                      class="p-2 rounded-lg transition-colors"
+                      style="color: #22c55e; background-color: rgba(34, 197, 94, 0.1)"
+                      phx-click="update_status"
+                      phx-value-id={event.id}
+                      phx-value-status="resolved"
+                      title="Resolve"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="2"
+                        stroke="currentColor"
+                        class="w-5 h-5"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                    </button>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <%!-- Pagination --%>
+      <%= if @total_count > 0 do %>
+        <div class="card rounded-2xl p-4 mt-6">
+          <div class="flex items-center justify-between">
+            <div class="text-sm" style="color: var(--text-secondary)">
+              Showing
+              <span class="font-semibold" style="color: var(--text-primary)">
+                {(@page - 1) * @per_page + 1}
+              </span>
+              to
+              <span class="font-semibold" style="color: var(--text-primary)">
+                {min(@page * @per_page, @total_count)}
+              </span>
+              of
+              <span class="font-semibold" style="color: var(--text-primary)">{@total_count}</span>
+              events
+            </div>
+
+            <div class="flex gap-2">
+              <%!-- Previous Button --%>
+              <button
+                class={[
+                  "px-3 py-2 rounded-lg text-sm font-medium transition-all",
+                  @page == 1 && "opacity-50 cursor-not-allowed",
+                  @page > 1 && "hover:scale-105"
+                ]}
+                style="background-color: var(--secondary); color: var(--text-primary)"
+                phx-click="goto_page"
+                phx-value-page={@page - 1}
+                disabled={@page == 1}
+              >
+                ← Previous
+              </button>
+
+              <%!-- Page Numbers --%>
+              <%= for page_num <- page_range(@page, ceil(@total_count / @per_page)) do %>
+                <button
+                  class={[
+                    "px-3 py-2 rounded-lg text-sm font-medium transition-all hover:scale-105",
+                    @page == page_num && "font-bold"
+                  ]}
+                  style={
+                    if @page == page_num do
+                      "background-color: var(--accent); color: var(--text-primary)"
+                    else
+                      "background-color: var(--secondary); color: var(--text-primary)"
+                    end
+                  }
+                  phx-click="goto_page"
+                  phx-value-page={page_num}
+                >
+                  {page_num}
+                </button>
+              <% end %>
+
+              <%!-- Next Button --%>
+              <button
+                class={[
+                  "px-3 py-2 rounded-lg text-sm font-medium transition-all",
+                  @page >= ceil(@total_count / @per_page) && "opacity-50 cursor-not-allowed",
+                  @page < ceil(@total_count / @per_page) && "hover:scale-105"
+                ]}
+                style="background-color: var(--secondary); color: var(--text-primary)"
+                phx-click="goto_page"
+                phx-value-page={@page + 1}
+                disabled={@page >= ceil(@total_count / @per_page)}
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </main>
+  </div>
+
+  <%!-- Sidebar --%>
+  <.live_component
+    module={NotifyGateWeb.Components.UI.Sidebar}
+    id="sidebar"
+    active_path={@active_path}
+    workspace_name={@workspace_name}
+    workspaces={@workspaces}
+    current_workspace_id={@current_workspace_id}
+    current_user_email={@current_user_email}
+    current_user_initials={@current_user_initials}
+  />
+</div>
+
+<%!-- Event Details Modal --%>
+<%= if @selected_event do %>
+  <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto">
+    <div class="absolute inset-0 bg-black/50" phx-click="close_event_details"></div>
+    <div class="relative bg-base-100 rounded-2xl shadow-xl w-full max-w-3xl my-8 max-h-[90vh] overflow-hidden flex flex-col">
+      <%!-- Header --%>
+      <div
+        class="px-6 py-4 border-b flex items-center justify-between"
+        style="border-color: var(--border-color)"
+      >
+        <h2 class="text-lg font-bold" style="color: var(--text-primary)">Event Details</h2>
+        <button type="button" class="btn btn-sm btn-ghost" phx-click="close_event_details">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <%!-- Content --%>
+      <div class="px-6 py-4 overflow-y-auto flex-1 space-y-4">
+        <%= if @selected_event.source == "api-console" do %>
+          <div
+            class="p-3 rounded-lg border-l-4 flex items-start gap-3"
+            style="background-color: rgba(251, 146, 60, 0.1); border-color: #f97316"
+          >
+            <span class="text-2xl flex-shrink-0">🧪</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-sm mb-1" style="color: #f97316">
+                Test Event from API Console
+              </p>
+              <p class="text-xs" style="color: var(--text-secondary)">
+                This event was manually sent from the API Console for testing purposes
+              </p>
+            </div>
+          </div>
+        <% end %>
+
+        <div>
+          <h3 class="text-base font-bold mb-2" style="color: var(--text-primary)">
+            {@selected_event.title}
+          </h3>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class={[
+              "px-2 py-1 text-xs font-semibold text-white uppercase rounded",
+              level_badge_color(@selected_event.level)
+            ]}>
+              {@selected_event.level}
+            </span>
+            <span class={[
+              "px-2 py-1 text-xs font-semibold text-white uppercase rounded",
+              status_badge_color(@selected_event.status)
+            ]}>
+              {@selected_event.status}
+            </span>
+            <%= if @selected_event.count > 1 do %>
+              <span
+                class="px-2 py-1 text-xs font-medium rounded"
+                style="background-color: var(--secondary); color: var(--text-secondary)"
+              >
+                Count: {@selected_event.count}
+              </span>
+            <% end %>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-semibold mb-2" style="color: var(--text-secondary)">Content</h4>
+          <p class="text-sm" style="color: var(--text-primary)">
+            {@selected_event.content}
+          </p>
+        </div>
+
+        <%= if @selected_event.project || @selected_event.module do %>
+          <div>
+            <h4 class="text-sm font-semibold mb-2" style="color: var(--text-secondary)">
+              Source
+            </h4>
+            <div class="flex gap-2">
+              <%= if @selected_event.project do %>
+                <span
+                  class="px-2 py-1 text-xs font-medium rounded"
+                  style="background-color: var(--secondary); color: var(--text-secondary)"
+                >
+                  📦 Project: {@selected_event.project}
+                </span>
+              <% end %>
+              <%= if @selected_event.module do %>
+                <span
+                  class="px-2 py-1 text-xs font-medium rounded"
+                  style="background-color: var(--secondary); color: var(--text-secondary)"
+                >
+                  🔧 Module: {@selected_event.module}
+                </span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <%= if @selected_event.tags != [] do %>
+          <div>
+            <h4 class="text-sm font-semibold mb-2" style="color: var(--text-secondary)">Tags</h4>
+            <div class="flex flex-wrap gap-2">
+              <%= for tag <- @selected_event.tags do %>
+                <span
+                  class="px-2 py-1 text-xs font-medium rounded"
+                  style="background-color: var(--secondary); color: var(--text-secondary)"
+                >
+                  🏷️ {tag}
+                </span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <div>
+          <h4 class="text-sm font-semibold mb-2" style="color: var(--text-secondary)">
+            Metadata
+          </h4>
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div>
+              <span class="font-medium" style="color: var(--text-secondary)">Occurred:</span>
+              <.datetime value={@selected_event.occurred_at} style="color: var(--text-primary)" />
+            </div>
+            <div>
+              <span class="font-medium" style="color: var(--text-secondary)">Received:</span>
+              <.datetime value={@selected_event.received_at} style="color: var(--text-primary)" />
+            </div>
+            <%= if @selected_event.type do %>
+              <div>
+                <span class="font-medium" style="color: var(--text-secondary)">Type:</span>
+                <span style="color: var(--text-primary)">{@selected_event.type}</span>
+              </div>
+            <% end %>
+            <%= if @selected_event.priority do %>
+              <div>
+                <span class="font-medium" style="color: var(--text-secondary)">Priority:</span>
+                <span
+                  class="px-2 py-0.5 rounded text-xs font-semibold"
+                  style={
+                    case @selected_event.priority do
+                      :high -> "background-color: rgba(220, 38, 38, 0.2); color: #dc2626"
+                      :low -> "background-color: rgba(107, 114, 128, 0.2); color: #6b7280"
+                      _ -> "background-color: rgba(98, 114, 255, 0.2); color: #6272ff"
+                    end
+                  }
+                >
+                  {String.capitalize(to_string(@selected_event.priority))}
+                </span>
+              </div>
+            <% end %>
+            <%= if @selected_event.environment do %>
+              <div>
+                <span class="font-medium" style="color: var(--text-secondary)">Environment:</span>
+                <span style="color: var(--text-primary)">{@selected_event.environment}</span>
+              </div>
+            <% end %>
+            <%= if @selected_event.source do %>
+              <div>
+                <span class="font-medium" style="color: var(--text-secondary)">Source:</span>
+                <%= if @selected_event.source == "api-console" do %>
+                  <span
+                    class="ml-2 px-2 py-1 rounded text-xs font-semibold inline-flex items-center gap-1"
+                    style="background-color: rgba(251, 146, 60, 0.15); color: #f97316; border: 1px solid rgba(251, 146, 60, 0.3)"
+                  >
+                    🧪 Test
+                  </span>
+                <% else %>
+                  <span style="color: var(--text-primary)">{@selected_event.source}</span>
+                <% end %>
+              </div>
+            <% end %>
+            <%= if @selected_event.dedup_key do %>
+              <div class="col-span-2">
+                <span class="font-medium" style="color: var(--text-secondary)">Dedup Key:</span>
+                <span
+                  class="font-mono text-xs"
+                  style="color: var(--text-primary)"
+                >
+                  {@selected_event.dedup_key}
+                </span>
+              </div>
+            <% end %>
+            <%= if @selected_event.correlation_id do %>
+              <div class="col-span-2">
+                <span class="font-medium" style="color: var(--text-secondary)">
+                  Correlation ID:
+                </span>
+                <span
+                  class="font-mono text-xs"
+                  style="color: var(--text-primary)"
+                >
+                  {@selected_event.correlation_id}
+                </span>
+              </div>
+            <% end %>
+            <%= if @selected_event.trace_id do %>
+              <div class="col-span-2">
+                <span class="font-medium" style="color: var(--text-secondary)">Trace ID:</span>
+                <span
+                  class="font-mono text-xs"
+                  style="color: var(--text-primary)"
+                >
+                  {@selected_event.trace_id}
+                </span>
+              </div>
+            <% end %>
+            <%= if @selected_event.span_id do %>
+              <div class="col-span-2">
+                <span class="font-medium" style="color: var(--text-secondary)">Span ID:</span>
+                <span
+                  class="font-mono text-xs"
+                  style="color: var(--text-primary)"
+                >
+                  {@selected_event.span_id}
+                </span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <%= if @selected_event.links && @selected_event.links != [] do %>
+          <div>
+            <h4 class="text-sm font-semibold mb-2" style="color: var(--text-secondary)">Links</h4>
+            <div class="space-y-2">
+              <%= for link <- @selected_event.links do %>
+                <%= if is_map(link) && link["url"] do %>
+                  <a
+                    href={link["url"]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-start gap-2 p-2 rounded-lg transition-colors hover:bg-[var(--secondary)]"
+                    style="color: #6272ff"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="2"
+                      stroke="currentColor"
+                      class="w-4 h-4 flex-shrink-0 mt-0.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"
+                      />
+                    </svg>
+                    <span class="text-sm text-left">
+                      {link["title"] || link["text"] || link["url"]}
+                    </span>
+                  </a>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <%= if @selected_event.metadata && map_size(@selected_event.metadata) > 0 do %>
+          <div>
+            <h4 class="text-sm font-semibold mb-2" style="color: var(--text-secondary)">
+              Additional Metadata
+            </h4>
+            <div
+              class="p-3 rounded-lg font-mono text-xs overflow-x-auto"
+              style="background-color: var(--secondary)"
+            >
+              <pre style="color: var(--text-primary)">{Jason.encode!(@selected_event.metadata, pretty: true)}</pre>
+            </div>
+          </div>
+        <% end %>
+
+        <%= if @selected_event.routing_decision && map_size(@selected_event.routing_decision) > 0 do %>
+          <div>
+            <h4 class="text-sm font-semibold mb-3" style="color: var(--text-secondary)">
+              Routing Decision
+            </h4>
+
+            <%!-- Actions Chain Visualization --%>
+            <%= if @selected_event.routing_decision["matched_rules"] && @selected_event.routing_decision["matched_rules"] != [] do %>
+              <div class="space-y-4 mb-4">
+                <%= for rule <- @selected_event.routing_decision["matched_rules"], is_map(rule) do %>
+                  <div
+                    class="p-4 rounded-lg border"
+                    style="background-color: var(--secondary); border-color: var(--border-color)"
+                  >
+                    <%!-- Rule Header --%>
+                    <div class="flex items-center justify-between mb-3">
+                      <div class="flex items-center gap-2">
+                        <span
+                          class="px-2 py-1 rounded text-xs font-semibold"
+                          style="background-color: rgba(98, 114, 255, 0.2); color: #6272ff"
+                        >
+                          Priority {rule["priority"]}
+                        </span>
+                        <span class="text-sm font-semibold" style="color: var(--text-primary)">
+                          {rule["name"]}
+                        </span>
+                      </div>
+                      <%= if rule["stop_on_match"] do %>
+                        <span
+                          class="px-2 py-1 rounded text-xs font-semibold"
+                          style="background-color: rgba(234, 179, 8, 0.2); color: #eab308"
+                        >
+                          ⛔ Stop on Match
+                        </span>
+                      <% end %>
+                    </div>
+
+                    <%!-- Actions Chain --%>
+                    <%= if rule["actions"] && rule["actions"] != [] do %>
+                      <div class="space-y-2">
+                        <%= for {action, idx} <- Enum.with_index(rule["actions"]) do %>
+                          <div class="flex items-start gap-3">
+                            <%!-- Step Number --%>
+                            <div
+                              class="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
+                              style="background-color: rgba(98, 114, 255, 0.2); color: #6272ff"
+                            >
+                              {idx + 1}
+                            </div>
+
+                            <%!-- Action Content --%>
+                            <div class="flex-1 min-w-0">
+                              <%= case action["type"] do %>
+                                <% "route" -> %>
+                                  <div
+                                    class="p-3 rounded-lg"
+                                    style="background-color: var(--primary); border: 1px solid var(--border-color)"
+                                  >
+                                    <div class="flex items-center gap-2 mb-2">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke-width="2"
+                                        stroke="currentColor"
+                                        class="w-4 h-4"
+                                        style="color: #6272ff"
+                                      >
+                                        <path
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round"
+                                          d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"
+                                        />
+                                      </svg>
+                                      <span
+                                        class="text-sm font-semibold"
+                                        style="color: var(--text-primary)"
+                                      >
+                                        Route to Connector
+                                      </span>
+                                    </div>
+                                    <%= if action["connectors"] && action["connectors"] != [] do %>
+                                      <div class="space-y-1">
+                                        <%= for connector <- action["connectors"] do %>
+                                          <div class="flex items-center gap-2 text-xs">
+                                            <span
+                                              class="px-2 py-0.5 rounded font-medium"
+                                              style="background-color: rgba(34, 197, 94, 0.2); color: #22c55e"
+                                            >
+                                              {String.upcase(
+                                                connector["connector_kind"] || connector["kind"] ||
+                                                  "unknown"
+                                              )}
+                                            </span>
+                                            <span style="color: var(--text-secondary)">
+                                              {connector["connector_name"]}
+                                            </span>
+                                          </div>
+                                        <% end %>
+                                      </div>
+                                    <% end %>
+                                  </div>
+                                <% "escalate" -> %>
+                                  <div
+                                    class="p-3 rounded-lg"
+                                    style="background-color: var(--primary); border: 1px solid var(--border-color)"
+                                  >
+                                    <div class="flex items-center gap-2 mb-2">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke-width="2"
+                                        stroke="currentColor"
+                                        class="w-4 h-4"
+                                        style="color: #eab308"
+                                      >
+                                        <path
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round"
+                                          d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                                        />
+                                      </svg>
+                                      <span
+                                        class="text-sm font-semibold"
+                                        style="color: var(--text-primary)"
+                                      >
+                                        Escalate After {action["after_seconds"]}s
+                                      </span>
+                                    </div>
+                                    <%= if action["to_channels"] && action["to_channels"] != [] do %>
+                                      <div class="space-y-1">
+                                        <%= for channel <- action["to_channels"] do %>
+                                          <div class="flex items-center gap-2 text-xs">
+                                            <span
+                                              class="px-2 py-0.5 rounded font-medium"
+                                              style="background-color: rgba(234, 179, 8, 0.2); color: #eab308"
+                                            >
+                                              {String.upcase(
+                                                channel["connector_kind"] || channel["kind"] ||
+                                                  "unknown"
+                                              )}
+                                            </span>
+                                            <span style="color: var(--text-secondary)">
+                                              {channel["connector_name"]}
+                                            </span>
+                                          </div>
+                                        <% end %>
+                                      </div>
+                                    <% end %>
+                                  </div>
+                                <% "transform" -> %>
+                                  <div
+                                    class="p-3 rounded-lg"
+                                    style="background-color: var(--primary); border: 1px solid var(--border-color)"
+                                  >
+                                    <div class="flex items-center gap-2 mb-2">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke-width="2"
+                                        stroke="currentColor"
+                                        class="w-4 h-4"
+                                        style="color: #06b6d4"
+                                      >
+                                        <path
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round"
+                                          d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"
+                                        />
+                                        <path
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round"
+                                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                        />
+                                      </svg>
+                                      <span
+                                        class="text-sm font-semibold"
+                                        style="color: var(--text-primary)"
+                                      >
+                                        Transform Event
+                                      </span>
+                                    </div>
+                                    <div
+                                      class="text-xs space-y-1"
+                                      style="color: var(--text-secondary)"
+                                    >
+                                      <%= if action["set_priority"] && action["set_priority"] != "" do %>
+                                        <div>Priority → {action["set_priority"]}</div>
+                                      <% end %>
+                                      <%= if action["set_level"] && action["set_level"] != "" do %>
+                                        <div>Level → {action["set_level"]}</div>
+                                      <% end %>
+                                      <%= if action["add_tags"] && action["add_tags"] != [] do %>
+                                        <div>Add tags: {Enum.join(action["add_tags"], ", ")}</div>
+                                      <% end %>
+                                    </div>
+                                  </div>
+                                <% "throttle" -> %>
+                                  <div
+                                    class="p-3 rounded-lg"
+                                    style="background-color: var(--primary); border: 1px solid var(--border-color)"
+                                  >
+                                    <div class="flex items-center gap-2 mb-2">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke-width="2"
+                                        stroke="currentColor"
+                                        class="w-4 h-4"
+                                        style="color: #f97316"
+                                      >
+                                        <path
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round"
+                                          d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
+                                        />
+                                      </svg>
+                                      <span
+                                        class="text-sm font-semibold"
+                                        style="color: var(--text-primary)"
+                                      >
+                                        Throttle
+                                      </span>
+                                    </div>
+                                    <div
+                                      class="text-xs space-y-1"
+                                      style="color: var(--text-secondary)"
+                                    >
+                                      <div>
+                                        Max {action["burst"]} events per {action["window_seconds"]}s
+                                      </div>
+                                      <div>Group by: {action["key"]}</div>
+                                    </div>
+                                  </div>
+                                <% "mute" -> %>
+                                  <div
+                                    class="p-3 rounded-lg"
+                                    style="background-color: var(--primary); border: 1px solid var(--border-color)"
+                                  >
+                                    <div class="flex items-center gap-2 mb-2">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke-width="2"
+                                        stroke="currentColor"
+                                        class="w-4 h-4"
+                                        style="color: #ef4444"
+                                      >
+                                        <path
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round"
+                                          d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"
+                                        />
+                                      </svg>
+                                      <span
+                                        class="text-sm font-semibold"
+                                        style="color: var(--text-primary)"
+                                      >
+                                        Mute Event
+                                      </span>
+                                    </div>
+                                    <%= if action["reason"] && action["reason"] != "" do %>
+                                      <div class="text-xs" style="color: var(--text-secondary)">
+                                        Reason: {action["reason"]}
+                                      </div>
+                                    <% end %>
+                                  </div>
+                                <% _ -> %>
+                                  <div
+                                    class="p-3 rounded-lg"
+                                    style="background-color: var(--primary); border: 1px solid var(--border-color)"
+                                  >
+                                    <span class="text-sm" style="color: var(--text-primary)">
+                                      {action["type"]}
+                                    </span>
+                                  </div>
+                              <% end %>
+                            </div>
+                          </div>
+                        <% end %>
+                      </div>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+
+            <%!-- Raw JSON (Collapsible) --%>
+            <details class="group">
+              <summary
+                class="flex items-center gap-2 cursor-pointer list-none text-xs"
+                style="color: var(--text-secondary)"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="2"
+                  stroke="currentColor"
+                  class="w-4 h-4 transition-transform group-open:rotate-180"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                  />
+                </svg>
+                View Raw JSON
+              </summary>
+              <div
+                class="p-3 rounded-lg font-mono text-xs overflow-x-auto mt-2"
+                style="background-color: var(--secondary)"
+              >
+                <pre style="color: var(--text-primary)">{Jason.encode!(@selected_event.routing_decision, pretty: true)}</pre>
+              </div>
+            </details>
+          </div>
+        <% end %>
+
+        <%= if @selected_event.destination_results && @selected_event.destination_results != [] do %>
+          <div>
+            <details class="group">
+              <summary class="flex items-center justify-between cursor-pointer list-none mb-2">
+                <h4 class="text-sm font-semibold" style="color: var(--text-secondary)">
+                  Destination Results
+                </h4>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="2"
+                  stroke="currentColor"
+                  class="w-5 h-5 transition-transform group-open:rotate-180"
+                  style="color: var(--text-secondary)"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                  />
+                </svg>
+              </summary>
+              <div
+                class="p-3 rounded-lg font-mono text-xs overflow-x-auto mt-2"
+                style="background-color: var(--secondary)"
+              >
+                <pre style="color: var(--text-primary)">{Jason.encode!(@selected_event.destination_results, pretty: true)}</pre>
+              </div>
+            </details>
+          </div>
+        <% end %>
+      </div>
+
+      <%!-- Footer Actions --%>
+      <div
+        class="px-6 py-4 border-t flex gap-2 justify-between"
+        style="border-color: var(--border-color)"
+      >
+        <button
+          class="px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:scale-105 flex items-center gap-2"
+          style="background-color: rgba(251, 146, 60, 0.1); color: #f97316; border: 1px solid rgba(251, 146, 60, 0.3)"
+          phx-click="send_to_console"
+          phx-value-id={@selected_event.id}
+          title="Load this event in API Console for testing"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-4 h-4"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"
+            />
+          </svg>
+          Test in API Console
+        </button>
+
+        <div class="flex gap-2">
+          <%= if @selected_event.status == :open do %>
+            <button
+              class="px-4 py-2 rounded-lg text-sm font-semibold transition-all"
+              style="background-color: rgba(59, 130, 246, 0.1); color: #3b82f6"
+              phx-click="update_status"
+              phx-value-id={@selected_event.id}
+              phx-value-status="acknowledged"
+            >
+              Acknowledge
+            </button>
+          <% end %>
+          <%= if @selected_event.status in [:open, :acknowledged] do %>
+            <button
+              class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-green-600 text-white"
+              phx-click="update_status"
+              phx-value-id={@selected_event.id}
+              phx-value-status="resolved"
+            >
+              Resolve
+            </button>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

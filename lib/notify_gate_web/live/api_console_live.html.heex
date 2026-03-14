@@ -1,0 +1,904 @@
+<div class="drawer lg:drawer-open">
+  <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" />
+
+  <div class="drawer-content flex flex-col">
+    <%!-- Topbar --%>
+    <.live_component
+      module={NotifyGateWeb.Components.UI.Topbar}
+      id="topbar"
+      page_title={@page_title}
+      workspace_name={@workspace_name}
+      workspaces={@workspaces}
+      current_workspace_id={@current_workspace_id}
+      current_user_email={@current_user_email}
+      current_user_initials={@current_user_initials}
+    />
+
+    <%!-- Main content --%>
+    <main class="flex-1 p-6 pt-20" style="background-color: var(--primary)">
+      <div class="mb-6">
+        <h1 class="text-3xl font-extrabold" style="color: var(--text-primary)">
+          API Test Console
+        </h1>
+        <p class="text-sm mt-1" style="color: var(--text-secondary)">
+          Test your Event API and Webhook integrations with live request preview and response visualization
+        </p>
+      </div>
+
+      <%!-- Main Content Grid --%>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <%!-- LEFT COLUMN: Form --%>
+        <div class="space-y-6 lg:pb-24">
+          <%!-- Endpoint Configuration Card --%>
+          <div class="card rounded-2xl p-6">
+            <h2 class="text-xl font-bold mb-4" style="color: var(--text-primary)">
+              Endpoint Configuration
+            </h2>
+
+            <%!-- Endpoint Type Selector --%>
+            <div class="mb-4">
+              <label class="block text-sm font-semibold mb-2" style="color: var(--text-primary)">
+                Endpoint Type
+              </label>
+              <div class="flex gap-2">
+                <button
+                  phx-click="update_endpoint_type"
+                  phx-value-type="event_api"
+                  class="flex-1 px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+                  style={
+                    if @endpoint_type == "event_api" do
+                      "background-color: var(--accent); color: white"
+                    else
+                      "background-color: var(--secondary); color: var(--text-secondary)"
+                    end
+                  }
+                >
+                  Event API
+                </button>
+                <button
+                  phx-click="update_endpoint_type"
+                  phx-value-type="webhook"
+                  class="flex-1 px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+                  style={
+                    if @endpoint_type == "webhook" do
+                      "background-color: var(--accent); color: white"
+                    else
+                      "background-color: var(--secondary); color: var(--text-secondary)"
+                    end
+                  }
+                >
+                  Webhook
+                </button>
+              </div>
+            </div>
+
+            <%!-- Endpoint URL --%>
+            <div class="mb-4">
+              <label class="block text-sm font-semibold mb-2" style="color: var(--text-primary)">
+                Endpoint URL
+              </label>
+              <input
+                type="text"
+                value={@endpoint_url}
+                phx-keyup="update_endpoint_url"
+                phx-blur="update_endpoint_url"
+                phx-debounce="300"
+                name="url"
+                class="input w-full text-sm font-mono"
+                placeholder="https://your-domain.com/api/v1/events"
+              />
+            </div>
+
+            <%!-- Authentication --%>
+            <%= if @endpoint_type == "event_api" do %>
+              <div>
+                <label class="block text-sm font-semibold mb-2" style="color: var(--text-primary)">
+                  Event API Key
+                </label>
+                <input
+                  type="text"
+                  value={@api_key}
+                  phx-keyup="update_api_key"
+                  phx-debounce="300"
+                  name="key"
+                  class="input w-full text-sm font-mono"
+                  placeholder="ng_1234567890abcdefghijklmnopqrstuvwxyz"
+                />
+                <p class="text-xs mt-1" style="color: var(--text-secondary)">
+                  Get your API key from Dashboard → API Keys (don't include "Bearer " prefix)
+                </p>
+              </div>
+            <% else %>
+              <div>
+                <label class="block text-sm font-semibold mb-2" style="color: var(--text-primary)">
+                  Webhook Token
+                </label>
+                <input
+                  type="text"
+                  value={@webhook_token}
+                  phx-keyup="update_webhook_token"
+                  phx-blur="update_webhook_token"
+                  phx-debounce="300"
+                  name="token"
+                  class="input w-full text-sm font-mono"
+                  placeholder="Enter webhook token"
+                />
+                <p class="text-xs mt-1" style="color: var(--text-secondary)">
+                  Get your webhook token from Dashboard → Webhooks
+                </p>
+              </div>
+            <% end %>
+          </div>
+
+          <%!-- Event Data Card --%>
+          <div class="card rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xl font-bold" style="color: var(--text-primary)">Event Data</h2>
+              <button
+                type="button"
+                phx-click="send_test_request"
+                disabled={@loading}
+                class="btn btn-primary px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <%= if @loading do %>
+                  <span class="flex items-center justify-center gap-2">
+                    <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                      <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                        fill="none"
+                      />
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      />
+                    </svg>
+                    Sending...
+                  </span>
+                <% else %>
+                  Send Test Request
+                <% end %>
+              </button>
+            </div>
+
+            <div class="space-y-4 max-h-[calc(100vh-18rem)] overflow-y-auto pr-2">
+              <%!-- Mock Data Preset Selector --%>
+              <div class="p-3 rounded-lg" style="background-color: var(--secondary)">
+                <label class="block text-xs font-semibold mb-2" style="color: var(--text-primary)">
+                  Fill with Example Data
+                </label>
+                <form phx-change="fill_mock_data">
+                  <select
+                    name="preset"
+                    id="mock-data-preset"
+                    class="select w-full text-sm"
+                    style="background-color: var(--base-100)"
+                  >
+                    <option value="">Select an example scenario...</option>
+                    <option value="payment_error">💳 Payment Error - Timeout</option>
+                    <option value="database_error">🗄️ Database - Connection Pool Exhausted</option>
+                    <option value="api_slowdown">⚡ API Performance - Slow Response</option>
+                    <option value="deployment_success">🚀 Deployment - Success</option>
+                    <option value="security_alert">🔒 Security - Suspicious Login</option>
+                  </select>
+                </form>
+                <p class="text-xs mt-1" style="color: var(--text-secondary)">
+                  Quickly test with realistic event data
+                </p>
+              </div>
+
+              <%!-- Required Fields --%>
+              <div>
+                <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary)">
+                  Title <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={@form_data.title}
+                  phx-keyup="update_field"
+                  phx-blur="update_field"
+                  phx-debounce="300"
+                  phx-value-field="title"
+                  name="value"
+                  class="input w-full text-sm"
+                  placeholder="Database Connection Pool Exhausted"
+                />
+                <p class="text-xs mt-1" style="color: var(--text-secondary)">
+                  Main message headline (50-100 chars recommended)
+                </p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary)">
+                  Content <span class="text-red-500">*</span>
+                </label>
+                <textarea
+                  rows="3"
+                  value={@form_data.content}
+                  phx-keyup="update_field"
+                  phx-blur="update_field"
+                  phx-debounce="300"
+                  phx-value-field="content"
+                  name="value"
+                  class="textarea w-full text-sm"
+                  placeholder="Connection timeout after 30s. Pool size: 10/10 active connections."
+                ><%= @form_data.content %></textarea>
+                <p class="text-xs mt-1" style="color: var(--text-secondary)">
+                  Detailed information with context and technical details
+                </p>
+              </div>
+
+              <%!-- Routing & Filtering --%>
+              <div class="border-t pt-4" style="border-color: var(--base-content-10)">
+                <button
+                  type="button"
+                  phx-click="toggle_routing_fields"
+                  class="w-full flex items-center justify-between mb-3 text-sm font-bold hover:opacity-80 transition-opacity"
+                  style="color: var(--text-primary)"
+                >
+                  <span>Routing & Filtering</span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    class={[
+                      "w-4 h-4 transition-transform",
+                      @show_routing_fields && "rotate-180"
+                    ]}
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                    />
+                  </svg>
+                </button>
+
+                <div :if={@show_routing_fields} class="space-y-3">
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label
+                        class="block text-xs font-semibold mb-1"
+                        style="color: var(--text-primary)"
+                      >
+                        Level
+                      </label>
+                      <select
+                        phx-change="update_field"
+                        phx-value-field="level"
+                        name="value"
+                        class="select w-full text-sm"
+                      >
+                        <option value="debug" selected={@form_data.level == "debug"}>
+                          debug
+                        </option>
+                        <option value="info" selected={@form_data.level == "info"}>info</option>
+                        <option value="notice" selected={@form_data.level == "notice"}>
+                          notice
+                        </option>
+                        <option value="warn" selected={@form_data.level == "warn"}>warn</option>
+                        <option value="error" selected={@form_data.level == "error"}>
+                          error
+                        </option>
+                        <option value="critical" selected={@form_data.level == "critical"}>
+                          critical
+                        </option>
+                        <option value="alert" selected={@form_data.level == "alert"}>
+                          alert
+                        </option>
+                        <option value="emergency" selected={@form_data.level == "emergency"}>
+                          emergency
+                        </option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        class="block text-xs font-semibold mb-1"
+                        style="color: var(--text-primary)"
+                      >
+                        Priority
+                      </label>
+                      <select
+                        phx-change="update_field"
+                        phx-value-field="priority"
+                        name="value"
+                        class="select w-full text-sm"
+                      >
+                        <option value="low" selected={@form_data.priority == "low"}>low</option>
+                        <option value="normal" selected={@form_data.priority == "normal"}>
+                          normal
+                        </option>
+                        <option value="high" selected={@form_data.priority == "high"}>
+                          high
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      class="block text-xs font-semibold mb-1"
+                      style="color: var(--text-primary)"
+                    >
+                      Environment
+                    </label>
+                    <input
+                      type="text"
+                      value={@form_data.environment}
+                      phx-keyup="update_field"
+                      phx-blur="update_field"
+                      phx-debounce="300"
+                      phx-value-field="environment"
+                      name="value"
+                      class="input w-full text-sm"
+                      placeholder="development, staging, production"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      class="block text-xs font-semibold mb-1"
+                      style="color: var(--text-primary)"
+                    >
+                      Tags (comma-separated)
+                    </label>
+                    <input
+                      type="text"
+                      value={Enum.join(@form_data.tags, ", ")}
+                      phx-keyup="update_tags"
+                      phx-blur="update_tags"
+                      phx-debounce="300"
+                      name="tags"
+                      class="input w-full text-sm"
+                      placeholder="payment, critical, security"
+                    />
+                    <p class="text-xs mt-1" style="color: var(--text-secondary)">
+                      Use for flexible filtering and routing
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <%!-- Organization --%>
+              <div class="border-t pt-4" style="border-color: var(--base-content-10)">
+                <button
+                  type="button"
+                  phx-click="toggle_organization_fields"
+                  class="w-full flex items-center justify-between mb-3 text-sm font-bold hover:opacity-80 transition-opacity"
+                  style="color: var(--text-primary)"
+                >
+                  <span>Organization</span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    class={[
+                      "w-4 h-4 transition-transform",
+                      @show_organization_fields && "rotate-180"
+                    ]}
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                    />
+                  </svg>
+                </button>
+
+                <div :if={@show_organization_fields} class="space-y-3">
+                  <div>
+                    <label
+                      class="block text-xs font-semibold mb-1"
+                      style="color: var(--text-primary)"
+                    >
+                      Project
+                    </label>
+                    <input
+                      type="text"
+                      value={@form_data.project}
+                      phx-keyup="update_field"
+                      phx-blur="update_field"
+                      phx-debounce="300"
+                      phx-value-field="project"
+                      name="value"
+                      class="input w-full text-sm"
+                      placeholder="payment-service"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      class="block text-xs font-semibold mb-1"
+                      style="color: var(--text-primary)"
+                    >
+                      Module
+                    </label>
+                    <input
+                      type="text"
+                      value={@form_data.module}
+                      phx-keyup="update_field"
+                      phx-blur="update_field"
+                      phx-debounce="300"
+                      phx-value-field="module"
+                      name="value"
+                      class="input w-full text-sm"
+                      placeholder="StripePaymentProcessor"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      class="block text-xs font-semibold mb-1"
+                      style="color: var(--text-primary)"
+                    >
+                      Type
+                    </label>
+                    <input
+                      type="text"
+                      value={@form_data.type}
+                      phx-keyup="update_field"
+                      phx-blur="update_field"
+                      phx-debounce="300"
+                      phx-value-field="type"
+                      name="value"
+                      class="input w-full text-sm"
+                      placeholder="error.payment"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      class="block text-xs font-semibold mb-1"
+                      style="color: var(--text-primary)"
+                    >
+                      Source
+                    </label>
+                    <input
+                      type="text"
+                      value={@form_data.source}
+                      phx-keyup="update_field"
+                      phx-blur="update_field"
+                      phx-debounce="300"
+                      phx-value-field="source"
+                      name="value"
+                      class="input w-full text-sm"
+                      placeholder="api-server-01"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <%!-- Correlation --%>
+              <div class="border-t pt-4" style="border-color: var(--base-content-10)">
+                <button
+                  type="button"
+                  phx-click="toggle_correlation_fields"
+                  class="w-full flex items-center justify-between mb-3 text-sm font-bold hover:opacity-80 transition-opacity"
+                  style="color: var(--text-primary)"
+                >
+                  <span>Deduplication & Correlation</span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    class={[
+                      "w-4 h-4 transition-transform",
+                      @show_correlation_fields && "rotate-180"
+                    ]}
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                    />
+                  </svg>
+                </button>
+
+                <div :if={@show_correlation_fields} class="space-y-3">
+                  <div>
+                    <label
+                      class="block text-xs font-semibold mb-1"
+                      style="color: var(--text-primary)"
+                    >
+                      Dedup Key
+                    </label>
+                    <input
+                      type="text"
+                      value={@form_data.dedup_key}
+                      phx-keyup="update_field"
+                      phx-blur="update_field"
+                      phx-debounce="300"
+                      phx-value-field="dedup_key"
+                      name="value"
+                      class="input w-full text-sm"
+                      placeholder="payment_failed:order_12345"
+                    />
+                    <p class="text-xs mt-1" style="color: var(--text-secondary)">
+                      Prevent duplicate notifications
+                    </p>
+                  </div>
+
+                  <div>
+                    <label
+                      class="block text-xs font-semibold mb-1"
+                      style="color: var(--text-primary)"
+                    >
+                      Correlation ID
+                    </label>
+                    <input
+                      type="text"
+                      value={@form_data.correlation_id}
+                      phx-keyup="update_field"
+                      phx-blur="update_field"
+                      phx-debounce="300"
+                      phx-value-field="correlation_id"
+                      name="value"
+                      class="input w-full text-sm"
+                      placeholder="order_67890"
+                    />
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label
+                        class="block text-xs font-semibold mb-1"
+                        style="color: var(--text-primary)"
+                      >
+                        Trace ID
+                      </label>
+                      <input
+                        type="text"
+                        value={@form_data.trace_id}
+                        phx-keyup="update_field"
+                        phx-blur="update_field"
+                        phx-debounce="300"
+                        phx-value-field="trace_id"
+                        name="value"
+                        class="input w-full text-sm"
+                        placeholder="4bf92f35..."
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="block text-xs font-semibold mb-1"
+                        style="color: var(--text-primary)"
+                      >
+                        Span ID
+                      </label>
+                      <input
+                        type="text"
+                        value={@form_data.span_id}
+                        phx-keyup="update_field"
+                        phx-blur="update_field"
+                        phx-debounce="300"
+                        phx-value-field="span_id"
+                        name="value"
+                        class="input w-full text-sm"
+                        placeholder="00f067aa..."
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <%!-- Links & Metadata --%>
+              <div class="border-t pt-4" style="border-color: var(--base-content-10)">
+                <h3 class="text-sm font-bold mb-3" style="color: var(--text-primary)">
+                  Additional Context
+                </h3>
+
+                <div class="space-y-4">
+                  <div>
+                    <label
+                      class="block text-xs font-semibold mb-1"
+                      style="color: var(--text-primary)"
+                    >
+                      Links (JSON Array)
+                    </label>
+                    <textarea
+                      rows="4"
+                      phx-keyup="update_links"
+                      phx-blur="update_links"
+                      phx-debounce="500"
+                      name="links"
+                      class="textarea w-full text-sm font-mono"
+                      placeholder='[{"title": "View in Sentry", "url": "https://sentry.io/..."}, {"title": "Runbook", "url": "https://wiki.example.com/..."}]'
+                      style="font-family: 'Courier New', monospace;"
+                    ><%= Jason.encode!(@form_data.links) %></textarea>
+                    <%= if @form_data.links != [] do %>
+                      <div class="mt-2">
+                        <p class="text-xs font-semibold mb-1" style="color: var(--text-secondary)">
+                          Preview:
+                        </p>
+                        <pre
+                          class="px-3 py-2 rounded-lg text-xs overflow-x-auto max-h-32"
+                          style="background-color: var(--secondary)"
+                        ><code id="links-preview" class="language-json" phx-hook="Highlight"><%= Jason.encode!(@form_data.links, pretty: true) %></code></pre>
+                      </div>
+                    <% end %>
+                    <p class="text-xs mt-1" style="color: var(--text-secondary)">
+                      Array of link objects with "title" and "url" properties (e.g., dashboards, runbooks, logs)
+                    </p>
+                  </div>
+
+                  <div>
+                    <label
+                      class="block text-xs font-semibold mb-1"
+                      style="color: var(--text-primary)"
+                    >
+                      Metadata (JSON)
+                    </label>
+                    <textarea
+                      rows="4"
+                      phx-keyup="update_metadata"
+                      phx-blur="update_metadata"
+                      phx-debounce="500"
+                      name="metadata"
+                      class="textarea w-full text-sm font-mono"
+                      placeholder='{"user_id": "usr_123", "amount": 99.99}'
+                      style="font-family: 'Courier New', monospace;"
+                    ><%= Jason.encode!(@form_data.metadata) %></textarea>
+                    <%= if @form_data.metadata != %{} do %>
+                      <div class="mt-2">
+                        <p class="text-xs font-semibold mb-1" style="color: var(--text-secondary)">
+                          Preview:
+                        </p>
+                        <pre
+                          class="px-3 py-2 rounded-lg text-xs overflow-x-auto max-h-32"
+                          style="background-color: var(--secondary)"
+                        ><code id="metadata-preview" class="language-json" phx-hook="Highlight"><%= Jason.encode!(@form_data.metadata, pretty: true) %></code></pre>
+                      </div>
+                    <% end %>
+                    <p class="text-xs mt-1" style="color: var(--text-secondary)">
+                      Custom key-value pairs for debugging and analytics
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <%!-- RIGHT COLUMN: Preview & Response (Sticky on Desktop) --%>
+        <div class="space-y-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+          <%!-- Request Preview Card --%>
+          <div class="card rounded-2xl p-6">
+            <h2 class="text-xl font-bold mb-4" style="color: var(--text-primary)">
+              Request Preview
+            </h2>
+
+            <%= if @request_preview do %>
+              <div class="space-y-3">
+                <div>
+                  <p class="text-xs font-semibold mb-1" style="color: var(--text-secondary)">
+                    Method & URL
+                  </p>
+                  <div
+                    class="px-3 py-2 rounded-lg text-sm font-mono"
+                    style="background-color: var(--secondary)"
+                  >
+                    <span class="font-bold" style="color: var(--accent)">
+                      {@request_preview.method}
+                    </span>
+                    <span style="color: var(--text-primary)">{@request_preview.url}</span>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="text-xs font-semibold mb-1" style="color: var(--text-secondary)">
+                    Headers
+                  </p>
+                  <div
+                    class="px-3 py-2 rounded-lg text-xs font-mono space-y-1"
+                    style="background-color: var(--secondary)"
+                  >
+                    <%= for {key, value} <- @request_preview.headers do %>
+                      <div style="color: var(--text-primary)">
+                        <span style="color: var(--accent-2)">{key}:</span>
+                        {value}
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <p class="text-xs font-semibold" style="color: var(--text-secondary)">
+                      Body
+                    </p>
+                    <button
+                      type="button"
+                      onclick={"
+                        const content = document.getElementById('request-body-content').textContent.trim();
+                        navigator.clipboard.writeText(content).then(() => {
+                          const btn = this;
+                          const originalText = btn.innerHTML;
+                          btn.innerHTML = '<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"2\" stroke=\"currentColor\" class=\"w-3 h-3 inline-block mr-1\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4.5 12.75l6 6 9-13.5\" /></svg>Copied!';
+                          setTimeout(() => { btn.innerHTML = originalText; }, 2000);
+                        });
+                      "}
+                      class="px-2 py-1 rounded text-xs font-medium transition-colors hover:opacity-80"
+                      style="background-color: var(--accent); color: white"
+                      title="Copy body to clipboard"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="2"
+                        stroke="currentColor"
+                        class="w-3 h-3 inline-block mr-1"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"
+                        />
+                      </svg>
+                      Copy
+                    </button>
+                  </div>
+                  <pre
+                    class="px-3 py-2 rounded-lg text-xs overflow-x-auto max-h-64"
+                    style="background-color: var(--secondary)"
+                  ><code id="request-body-content" class="language-json" phx-hook="Highlight"><%= Jason.encode!(@request_preview.body, pretty: true) %></code></pre>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <%!-- Response Card --%>
+          <%= if @response_data do %>
+            <div id="response-section" class="card rounded-2xl p-6 animate-fade-in">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold" style="color: var(--text-primary)">Response</h2>
+                <span class={[
+                  "px-3 py-1 rounded-lg text-sm font-bold",
+                  if(@response_data.success,
+                    do: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
+                    else: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+                  )
+                ]}>
+                  <%= if @response_data.status do %>
+                    {@response_data.status}
+                  <% else %>
+                    ERROR
+                  <% end %>
+                </span>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <p class="text-xs font-semibold mb-1" style="color: var(--text-secondary)">
+                    Response Body
+                  </p>
+                  <pre
+                    class="px-3 py-2 rounded-lg text-xs overflow-x-auto max-h-96"
+                    style="background-color: var(--secondary)"
+                  ><code id="response-body-content" class="language-json" phx-hook="Highlight"><%= Jason.encode!(@response_data.body, pretty: true) %></code></pre>
+                </div>
+
+                <div class="text-xs" style="color: var(--text-secondary)">
+                  Received at: {Calendar.strftime(
+                    @response_data.timestamp,
+                    "%Y-%m-%d %H:%M:%S UTC"
+                  )}
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <%!-- Prerequisites Banner --%>
+          <div
+            class="card rounded-2xl p-6"
+            style="background-color: var(--secondary); border-left: 4px solid var(--accent)"
+          >
+            <div class="flex items-start gap-4">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="2"
+                stroke="currentColor"
+                class="w-7 h-7 flex-shrink-0"
+                style="color: var(--accent)"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
+                />
+              </svg>
+              <div class="flex-1">
+                <h3 class="text-base font-semibold mb-3" style="color: var(--text-primary)">
+                  Before You Start
+                </h3>
+                <p class="text-sm mb-4" style="color: var(--text-secondary)">
+                  To successfully test your API integration, ensure you have:
+                </p>
+                <ul class="text-sm space-y-3 mb-4" style="color: var(--text-secondary)">
+                  <li class="flex items-start gap-2">
+                    <span>1.</span>
+                    <span>
+                      Created an
+                      <a
+                        href="/dashboard/api-keys"
+                        class="font-medium underline hover:no-underline"
+                        style="color: var(--accent)"
+                      >
+                        API Key
+                      </a>
+                      for authentication
+                    </span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span>2.</span>
+                    <span>
+                      Set up at least one
+                      <a
+                        href="/dashboard/connectors"
+                        class="font-medium underline hover:no-underline"
+                        style="color: var(--accent)"
+                      >
+                        Connector
+                      </a>
+                      (Slack, Discord, Email, etc.)
+                    </span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span>3.</span>
+                    <span>
+                      Configured a
+                      <a
+                        href="/dashboard/rules"
+                        class="font-medium underline hover:no-underline"
+                        style="color: var(--accent)"
+                      >
+                        Routing Rule
+                      </a>
+                      to route events to your connector
+                    </span>
+                  </li>
+                </ul>
+                <a
+                  href="/integration"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-sm font-medium underline hover:no-underline"
+                  style="color: var(--accent)"
+                >
+                  View Integration Guide →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <%!-- Sidebar --%>
+  <.live_component
+    module={NotifyGateWeb.Components.UI.Sidebar}
+    id="sidebar"
+    active_path={@active_path}
+    workspace_name={@workspace_name}
+    workspaces={@workspaces}
+    current_workspace_id={@current_workspace_id}
+    current_user_email={@current_user_email}
+    current_user_initials={@current_user_initials}
+  />
+</div>

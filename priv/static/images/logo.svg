@@ -1,0 +1,11 @@
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+  <!-- Background container with rounded corners -->
+  <rect x="0" y="0" width="36" height="36" rx="10" fill="#1a1f2e"/>
+  <rect x="0" y="0" width="36" height="36" rx="10" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1"/>
+  <!-- Notification card outline -->
+  <rect x="7" y="6" width="22" height="24" rx="4" stroke="#e0e0e0" stroke-width="1.6" fill="none"/>
+  <!-- Bell icon -->
+  <path d="M18 13a4 4 0 0 0-4 4v3l-1.2 2a1 1 0 0 0 .86 1.5h8.68a1 1 0 0 0 .86-1.5L22 20v-3a4 4 0 0 0-4-4Z" fill="#00C49A"/>
+  <!-- Alert dot -->
+  <circle cx="25" cy="10" r="3" fill="#FF5C5C"/>
+</svg>

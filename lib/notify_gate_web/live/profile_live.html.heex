@@ -1,0 +1,414 @@
+<div class="drawer lg:drawer-open">
+  <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" />
+
+  <div class="drawer-content flex flex-col">
+    <%!-- Topbar --%>
+    <.live_component
+      module={NotifyGateWeb.Components.UI.Topbar}
+      id="topbar"
+      page_title={@page_title}
+      workspace_name={@workspace_name}
+      workspaces={@workspaces}
+      current_workspace_id={@current_workspace_id}
+      current_user_email={@current_user_email}
+      current_user_initials={@current_user_initials}
+    />
+
+    <%!-- Flash Messages (only for success) --%>
+    <%= if Phoenix.Flash.get(@flash, :info) do %>
+      <div class="p-4">
+        <.flash kind={:info} flash={@flash} />
+      </div>
+    <% end %>
+
+    <%!-- Main content --%>
+    <main class="flex-1 p-6 pt-20" style="background-color: var(--primary)">
+      <div class="mb-6">
+        <h1 class="text-3xl font-extrabold" style="color: var(--text-primary)">Profile</h1>
+        <p class="text-sm mt-1" style="color: var(--text-secondary)">
+          Manage your account settings and preferences
+        </p>
+      </div>
+
+      <%!-- Profile Information Card --%>
+      <div class="card rounded-2xl p-6 mb-6">
+        <h2 class="text-xl font-bold mb-6" style="color: var(--text-primary)">
+          Account Information
+        </h2>
+
+        <div class="space-y-6">
+          <%!-- Profile Picture Section --%>
+          <div class="flex items-center gap-6">
+            <div
+              class="h-20 w-20 rounded-full flex items-center justify-center text-2xl font-bold"
+              style="background-color: var(--accent); color: var(--text-primary)"
+            >
+              {@current_user_initials}
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold" style="color: var(--text-primary)">
+                {@current_user_email}
+              </h3>
+              <p class="text-sm" style="color: var(--text-secondary)">
+                Member since
+                <%= if @current_user.confirmed_at do %>
+                  {Calendar.strftime(@current_user.confirmed_at, "%B %d, %Y")}
+                <% else %>
+                  N/A
+                <% end %>
+              </p>
+            </div>
+          </div>
+
+          <%!-- Email Field --%>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-semibold" style="color: var(--text-primary)">
+                Email Address
+              </span>
+            </label>
+            <input
+              type="email"
+              value={@current_user_email}
+              disabled
+              class="input rounded-lg"
+              style="background-color: var(--secondary); color: var(--text-secondary); border: 1px solid var(--border); cursor: not-allowed"
+            />
+            <label class="label">
+              <span class="label-text-alt" style="color: var(--text-secondary)">
+                Email cannot be changed at this time
+              </span>
+            </label>
+          </div>
+
+          <%!-- Account Status --%>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-semibold" style="color: var(--text-primary)">
+                Account Status
+              </span>
+            </label>
+            <div class="flex items-center gap-2">
+              <%= if @current_user.confirmed_at do %>
+                <span
+                  class="badge badge-lg gap-2 px-4 py-3"
+                  style="background-color: var(--success); color: white"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                  Verified
+                </span>
+              <% else %>
+                <span
+                  class="badge badge-lg gap-2 px-4 py-3"
+                  style="background-color: var(--warning); color: white"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    />
+                  </svg>
+                  Pending Verification
+                </span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <%!-- Security Settings Card --%>
+      <div class="card rounded-2xl p-6 mb-6">
+        <h2 class="text-xl font-bold mb-6" style="color: var(--text-primary)">
+          Security Settings
+        </h2>
+
+        <div class="space-y-4">
+          <div
+            class="flex items-center justify-between p-4 rounded-lg"
+            style="background-color: var(--secondary)"
+          >
+            <div>
+              <h3 class="font-semibold" style="color: var(--text-primary)">Password</h3>
+              <p class="text-sm" style="color: var(--text-secondary)">
+                Last changed:
+                <%= if @current_user.confirmed_at do %>
+                  {Calendar.strftime(@current_user.confirmed_at, "%B %d, %Y")}
+                <% else %>
+                  N/A
+                <% end %>
+              </p>
+            </div>
+            <button
+              class="btn rounded-lg px-6"
+              style="background-color: var(--accent); color: var(--text-primary)"
+              phx-click="show_change_password_form"
+            >
+              Change Password
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <%!-- Workspaces Card --%>
+      <div class="card rounded-2xl p-6">
+        <h2 class="text-xl font-bold mb-6" style="color: var(--text-primary)">
+          Your Workspaces
+        </h2>
+
+        <div class="space-y-3">
+          <%= for workspace <- @workspaces do %>
+            <div
+              class={[
+                "flex items-center justify-between p-4 rounded-lg transition-all",
+                workspace.id == @current_workspace_id && "ring-2"
+              ]}
+              style={
+                if workspace.id == @current_workspace_id do
+                  "background-color: var(--secondary); border-color: var(--accent)"
+                else
+                  "background-color: var(--secondary)"
+                end
+              }
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="h-10 w-10 rounded-lg flex items-center justify-center text-lg font-bold"
+                  style="background-color: var(--accent); color: var(--text-primary)"
+                >
+                  {String.first(workspace.name) |> String.upcase()}
+                </div>
+                <div>
+                  <h3 class="font-semibold" style="color: var(--text-primary)">
+                    {workspace.name}
+                  </h3>
+                  <%= if workspace.id == @current_workspace_id do %>
+                    <span class="text-xs" style="color: var(--accent)">Current workspace</span>
+                  <% end %>
+                </div>
+              </div>
+              <%= if workspace.id != @current_workspace_id do %>
+                <button
+                  class="btn btn-sm rounded-lg"
+                  style="background-color: var(--primary); color: var(--text-primary); border: 1px solid var(--border)"
+                  phx-click="switch_workspace"
+                  phx-value-workspace-id={workspace.id}
+                >
+                  Switch
+                </button>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <%!-- Sidebar --%>
+  <.live_component
+    module={NotifyGateWeb.Components.UI.Sidebar}
+    id="sidebar"
+    active_path={@active_path}
+    workspace_name={@workspace_name}
+    workspaces={@workspaces}
+    current_workspace_id={@current_workspace_id}
+    current_user_email={@current_user_email}
+    current_user_initials={@current_user_initials}
+  />
+</div>
+
+<%!-- Change Password Modal --%>
+<%= if @show_change_password_form do %>
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center p-4"
+    style="background-color: rgba(0, 0, 0, 0.5)"
+    id="modal-backdrop"
+    phx-click="close_change_password_form"
+  >
+    <div
+      class="card rounded-2xl p-6 w-full max-w-md"
+      style="background-color: var(--primary)"
+      onclick="event.stopPropagation()"
+    >
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-bold" style="color: var(--text-primary)">Change Password</h2>
+        <button
+          id="modal-close-btn"
+          type="button"
+          class="btn btn-sm btn-circle"
+          style="background-color: var(--secondary)"
+          phx-click="close_change_password_form"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <form phx-submit="change_password" phx-change="update_password_form" id="password-form">
+        <%= if @password_errors[:general] do %>
+          <div
+            class="mb-4 p-3 rounded-lg"
+            style="background-color: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3)"
+          >
+            <p class="text-sm" style="color: rgb(239, 68, 68)">
+              {@password_errors[:general]}
+            </p>
+          </div>
+        <% end %>
+
+        <div class="space-y-4">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-semibold" style="color: var(--text-primary)">
+                Current Password
+              </span>
+            </label>
+            <input
+              type="password"
+              name="current_password"
+              value={@password_form.params["current_password"] || ""}
+              required
+              class={[
+                "input rounded-lg",
+                @password_errors[:current_password] && "border-red-500"
+              ]}
+              style={
+                if @password_errors[:current_password] do
+                  "background-color: var(--secondary); color: var(--text-primary); border: 2px solid rgb(239, 68, 68)"
+                else
+                  "background-color: var(--secondary); color: var(--text-primary); border: 1px solid var(--border)"
+                end
+              }
+              placeholder="Enter your current password"
+            />
+            <%= if @password_errors[:current_password] do %>
+              <label class="label">
+                <span class="label-text-alt text-red-500">
+                  {@password_errors[:current_password]}
+                </span>
+              </label>
+            <% end %>
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-semibold" style="color: var(--text-primary)">
+                New Password
+              </span>
+            </label>
+            <input
+              type="password"
+              name="password"
+              value={@password_form.params["password"] || ""}
+              required
+              minlength="8"
+              class={[
+                "input rounded-lg",
+                @password_errors[:password] && "border-red-500"
+              ]}
+              style={
+                if @password_errors[:password] do
+                  "background-color: var(--secondary); color: var(--text-primary); border: 2px solid rgb(239, 68, 68)"
+                else
+                  "background-color: var(--secondary); color: var(--text-primary); border: 1px solid var(--border)"
+                end
+              }
+              placeholder="Enter new password (min. 8 characters)"
+            />
+            <%= if @password_errors[:password] do %>
+              <label class="label">
+                <span class="label-text-alt text-red-500">
+                  {@password_errors[:password]}
+                </span>
+              </label>
+            <% end %>
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-semibold" style="color: var(--text-primary)">
+                Confirm New Password
+              </span>
+            </label>
+            <input
+              type="password"
+              name="password_confirmation"
+              value={@password_form.params["password_confirmation"] || ""}
+              required
+              minlength="8"
+              class={[
+                "input rounded-lg",
+                @password_errors[:password_confirmation] && "border-red-500"
+              ]}
+              style={
+                if @password_errors[:password_confirmation] do
+                  "background-color: var(--secondary); color: var(--text-primary); border: 2px solid rgb(239, 68, 68)"
+                else
+                  "background-color: var(--secondary); color: var(--text-primary); border: 1px solid var(--border)"
+                end
+              }
+              placeholder="Confirm new password"
+            />
+            <%= if @password_errors[:password_confirmation] do %>
+              <label class="label">
+                <span class="label-text-alt text-red-500">
+                  {@password_errors[:password_confirmation]}
+                </span>
+              </label>
+            <% end %>
+          </div>
+
+          <div class="flex gap-3 pt-4">
+            <button
+              type="button"
+              class="btn flex-1 rounded-lg"
+              style="background-color: var(--secondary); color: var(--text-primary)"
+              phx-click="close_change_password_form"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="btn flex-1 rounded-lg"
+              style="background-color: var(--accent); color: var(--text-primary)"
+            >
+              Update Password
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+<% end %>

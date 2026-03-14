@@ -1,0 +1,465 @@
+<div class="drawer lg:drawer-open">
+  <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" />
+
+  <div class="drawer-content flex flex-col">
+    <%!-- Topbar --%>
+    <.live_component
+      module={NotifyGateWeb.Components.UI.Topbar}
+      id="topbar"
+      page_title={@page_title}
+      workspace_name={@workspace_name}
+      workspaces={@workspaces}
+      current_workspace_id={@current_workspace_id}
+      current_user_email={@current_user_email}
+      current_user_initials={@current_user_initials}
+    />
+
+    <%!-- Main content --%>
+    <main class="flex-1 p-6 pt-20" style="background-color: var(--background)">
+      <div class="max-w-7xl mx-auto">
+        <%!-- Header --%>
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
+          <div>
+            <h1 class="text-4xl font-bold mb-2" style="color: var(--text-primary)">API Keys</h1>
+            <p class="text-lg" style="color: var(--text-secondary)">
+              Manage API keys for event ingestion and programmatic access
+            </p>
+          </div>
+          <button
+            class="px-5 py-2.5 rounded-xl font-semibold text-sm transition-all hover:scale-105 whitespace-nowrap w-fit"
+            style="background-color: var(--accent); color: var(--text-primary)"
+            phx-click="new_api_key"
+          >
+            Create API Key
+          </button>
+        </div>
+
+        <%!-- API Keys list --%>
+        <%= if @api_keys == [] do %>
+          <div
+            class="card rounded-2xl p-12"
+            style="background-color: var(--secondary)"
+          >
+            <div class="flex flex-col items-center text-center">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="w-20 h-20 mb-6"
+                style="color: var(--text-secondary); opacity: 0.5"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"
+                />
+              </svg>
+              <h3 class="text-2xl font-semibold mb-2" style="color: var(--text-primary)">
+                No API keys yet
+              </h3>
+              <p class="text-lg mb-6" style="color: var(--text-secondary)">
+                Create your first API key to start sending events to NotifyGate
+              </p>
+              <button
+                class="px-5 py-2.5 rounded-xl font-semibold text-sm transition-all hover:scale-105"
+                style="background-color: var(--accent); color: var(--text-primary)"
+                phx-click="new_api_key"
+              >
+                Create API Key
+              </button>
+            </div>
+          </div>
+        <% else %>
+          <div class="space-y-4">
+            <%= for api_key <- @api_keys do %>
+              <div
+                class="card rounded-2xl p-6 transition-all hover:scale-[1.01]"
+                style={"background-color: var(--secondary); #{if is_revoked?(api_key), do: "opacity: 0.6"}"}
+              >
+                <div class="flex items-start justify-between">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-2">
+                      <h3 class="text-xl font-bold" style="color: var(--text-primary)">
+                        {api_key.name}
+                      </h3>
+                      <%= if is_revoked?(api_key) do %>
+                        <span
+                          class="px-3 py-1 rounded-full text-xs font-semibold"
+                          style="background-color: rgba(239, 68, 68, 0.1); color: #ef4444"
+                        >
+                          Revoked
+                        </span>
+                      <% else %>
+                        <span
+                          class="px-3 py-1 rounded-full text-xs font-semibold"
+                          style="background-color: rgba(34, 197, 94, 0.1); color: #22c55e"
+                        >
+                          Active
+                        </span>
+                      <% end %>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-6 mt-4">
+                      <div>
+                        <p class="text-xs font-semibold mb-1" style="color: var(--text-secondary)">
+                          Key ID
+                        </p>
+                        <p class="text-sm font-mono" style="color: var(--text-primary)">
+                          {String.slice(api_key.id, 0..7)}...
+                        </p>
+                      </div>
+
+                      <div>
+                        <p class="text-xs font-semibold mb-1" style="color: var(--text-secondary)">
+                          Scopes
+                        </p>
+                        <p class="text-sm" style="color: var(--text-primary)">
+                          {format_scopes(api_key.scopes)}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p class="text-xs font-semibold mb-1" style="color: var(--text-secondary)">
+                          Last Used
+                        </p>
+                        <.datetime
+                          value={api_key.last_used_at}
+                          format="relative"
+                          class="text-sm"
+                          style="color: var(--text-primary)"
+                        />
+                      </div>
+
+                      <div>
+                        <p class="text-xs font-semibold mb-1" style="color: var(--text-secondary)">
+                          Created
+                        </p>
+                        <.datetime
+                          value={api_key.inserted_at}
+                          format="short"
+                          class="text-sm"
+                          style="color: var(--text-primary)"
+                        />
+                      </div>
+
+                      <%= if is_revoked?(api_key) do %>
+                        <div>
+                          <p
+                            class="text-xs font-semibold mb-1"
+                            style="color: var(--text-secondary)"
+                          >
+                            Revoked At
+                          </p>
+                          <.datetime
+                            value={api_key.revoked_at}
+                            format="short"
+                            class="text-sm"
+                            style="color: var(--text-primary)"
+                          />
+                        </div>
+                      <% end %>
+                    </div>
+                  </div>
+
+                  <div class="flex gap-2">
+                    <%= if !is_revoked?(api_key) do %>
+                      <button
+                        class="px-4 py-2 rounded-lg font-semibold text-sm transition-all"
+                        style="background-color: rgba(239, 68, 68, 0.1); color: #ef4444"
+                        phx-click="revoke_api_key"
+                        phx-value-id={api_key.id}
+                        onclick="return confirm('Are you sure you want to revoke this API key? This action cannot be undone.')"
+                      >
+                        Revoke
+                      </button>
+                    <% end %>
+                    <button
+                      class="px-4 py-2 rounded-lg font-semibold text-sm transition-all"
+                      style="background-color: rgba(239, 68, 68, 0.1); color: #ef4444"
+                      phx-click="delete_api_key"
+                      phx-value-id={api_key.id}
+                      onclick="return confirm('Are you sure you want to delete this API key? This action cannot be undone.')"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
+        <%!-- API Console Link --%>
+        <div
+          class="mt-8 card rounded-2xl p-6"
+          style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%)"
+        >
+          <div class="flex items-start gap-4">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="2"
+              stroke="currentColor"
+              class="w-8 h-8 flex-shrink-0"
+              style="color: white"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z"
+              />
+            </svg>
+            <div class="flex-1">
+              <h3 class="text-lg font-bold mb-2" style="color: white">
+                Test Your API Keys
+              </h3>
+              <p class="text-sm mb-4" style="color: rgba(255, 255, 255, 0.9)">
+                Use the API Console to test your API keys with live request preview and response visualization.
+              </p>
+              <a
+                href="/dashboard/api-console"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+                style="background-color: white; color: var(--accent)"
+              >
+                Open API Console
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="2"
+                  stroke="currentColor"
+                  class="w-4 h-4"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <%!-- Sidebar --%>
+  <.live_component
+    module={NotifyGateWeb.Components.UI.Sidebar}
+    id="sidebar"
+    active_path={@active_path}
+    workspace_name={@workspace_name}
+    workspaces={@workspaces}
+    current_workspace_id={@current_workspace_id}
+    current_user_email={@current_user_email}
+    current_user_initials={@current_user_initials}
+  />
+</div>
+
+<%!-- Create API Key Form Modal --%>
+<%= if @show_form do %>
+  <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto">
+    <div class="absolute inset-0 bg-black/50" phx-click="close_form"></div>
+    <div
+      class="relative rounded-2xl shadow-xl w-full max-w-2xl my-8"
+      style="background-color: var(--secondary)"
+    >
+      <%!-- Header --%>
+      <div class="px-6 py-4 border-b" style="border-color: var(--border-color)">
+        <h2 class="text-2xl font-bold" style="color: var(--text-primary)">Create API Key</h2>
+      </div>
+
+      <%!-- Form --%>
+      <.form for={@form} id="api-key-form" phx-submit="create_api_key" class="p-6">
+        <div class="space-y-4">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text" style="color: var(--text-secondary)">
+                Name <span class="text-error">*</span>
+              </span>
+            </label>
+            <.input
+              field={@form[:name]}
+              type="text"
+              placeholder="e.g., Production API Key"
+              required
+            />
+            <label class="label">
+              <span class="label-text-alt" style="color: var(--text-secondary)">
+                A descriptive name to identify this API key
+              </span>
+            </label>
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text" style="color: var(--text-secondary)">Scopes</span>
+            </label>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="scopes[]"
+                  value="events:write"
+                  checked
+                  class="checkbox checkbox-sm"
+                  style="border-color: var(--border-color)"
+                />
+                <span class="text-sm" style="color: var(--text-primary)">
+                  events:write - Create and send events
+                </span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="scopes[]"
+                  value="events:read"
+                  class="checkbox checkbox-sm"
+                  style="border-color: var(--border-color)"
+                />
+                <span class="text-sm" style="color: var(--text-primary)">
+                  events:read - Read event data
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <%!-- Footer --%>
+        <div
+          class="flex justify-end gap-2 mt-6 pt-4 border-t"
+          style="border-color: var(--border-color)"
+        >
+          <button
+            type="button"
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: var(--background); color: var(--text-primary)"
+            phx-click="close_form"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-lg font-semibold text-sm"
+            style="background-color: var(--accent); color: var(--text-primary)"
+          >
+            Create API Key
+          </button>
+        </div>
+      </.form>
+    </div>
+  </div>
+<% end %>
+
+<%!-- New API Key Modal (shows generated key) --%>
+<%= if @show_key_modal do %>
+  <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto">
+    <div class="absolute inset-0 bg-black/50"></div>
+    <div
+      class="relative rounded-2xl shadow-xl w-full max-w-3xl my-8"
+      style="background-color: var(--secondary)"
+    >
+      <%!-- Header --%>
+      <div class="px-6 py-4 border-b" style="border-color: var(--border-color)">
+        <h2 class="text-2xl font-bold" style="color: var(--text-primary)">
+          API Key Created Successfully
+        </h2>
+      </div>
+
+      <%!-- Content --%>
+      <div class="p-6">
+        <div
+          class="p-4 rounded-lg mb-4"
+          style="background-color: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2)"
+        >
+          <p class="text-sm font-semibold mb-2" style="color: #ef4444">
+            ⚠️ Important: Save this API key now!
+          </p>
+          <p class="text-sm" style="color: var(--text-secondary)">
+            You won't be able to see this key again. Make sure to copy it and store it securely.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="text-sm font-semibold mb-2 block" style="color: var(--text-secondary)">
+              Your API Key:
+            </label>
+            <div class="flex gap-2 items-center">
+              <code
+                id="api-key-value"
+                class="flex-1 p-4 rounded-lg text-sm font-mono"
+                style="background-color: var(--background); color: var(--accent)"
+              >
+                {@new_api_key}
+              </code>
+              <button
+                type="button"
+                class="px-4 py-2 rounded-lg font-semibold text-sm"
+                style="background-color: var(--accent); color: var(--text-primary)"
+                onclick="navigator.clipboard.writeText(document.getElementById('api-key-value').textContent.trim()); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000)"
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-sm mb-3" style="color: var(--text-secondary)">
+              Use this key in the
+              <code class="font-mono" style="color: var(--accent)">Authorization: Bearer</code>
+              header when making API requests.
+            </p>
+            <div class="flex gap-3">
+              <a
+                href="/dashboard/api-console"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+                style="background-color: var(--background); color: var(--text-primary)"
+              >
+                Test in API Console
+              </a>
+              <a
+                href="/integration"
+                target="_blank"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+                style="background-color: var(--background); color: var(--text-primary)"
+              >
+                View Integration Docs
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="2"
+                  stroke="currentColor"
+                  class="w-4 h-4"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <%!-- Footer --%>
+      <div class="px-6 py-4 border-t flex justify-end" style="border-color: var(--border-color)">
+        <button
+          type="button"
+          class="px-4 py-2 rounded-lg font-semibold text-sm"
+          style="background-color: var(--accent); color: var(--text-primary)"
+          phx-click="close_key_modal"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+<% end %>

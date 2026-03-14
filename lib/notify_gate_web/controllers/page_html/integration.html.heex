@@ -1,0 +1,1819 @@
+<Layouts.flash_group flash={@flash} />
+
+<Layouts.public_header />
+
+<%!-- HERO HEADER --%>
+<section class="relative overflow-hidden">
+  <div
+    class="pointer-events-none absolute inset-0 opacity-40"
+    aria-hidden="true"
+    style="background:radial-gradient(800px 400px at 70% -10%, rgba(98,114,255,.35) 0%, transparent 60%), radial-gradient(700px 380px at 20% 10%, rgba(0,196,154,.25) 0%, transparent 60%)"
+  >
+  </div>
+  <div class="mx-auto max-w-7xl px-4 pt-16 pb-12">
+    <div class="max-w-4xl">
+      <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight">
+        Integration
+        <span
+          class="bg-clip-text text-transparent"
+          style="background-image:linear-gradient(90deg,var(--accent),var(--accent-2))"
+        >
+          Guide
+        </span>
+      </h1>
+      <p class="mt-6 text-lg text-[var(--text-secondary)]">
+        Learn how to integrate NotifyGate into your application. Send events, configure routing rules, and set up notification channels.
+      </p>
+    </div>
+  </div>
+</section>
+
+<%!-- MAIN CONTENT WITH SIDEBAR --%>
+<div class="mx-auto max-w-7xl px-4 py-12">
+  <div class="flex gap-8">
+    <%!-- SIDEBAR TABLE OF CONTENTS --%>
+    <aside class="hidden lg:block w-64 flex-shrink-0">
+      <nav class="sticky top-24">
+        <div class="rounded-2xl border border-base-content/10 bg-base-200/40 p-4">
+          <h3 class="text-sm font-bold mb-4 text-[var(--text-primary)] flex items-center gap-2">
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              stroke-width="2"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            On This Page
+          </h3>
+          <ul class="space-y-1 text-sm">
+            <li>
+              <a
+                href="#quick-start"
+                class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-base-200/60 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-all group border-l-2 border-transparent hover:border-[var(--accent)]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--text-secondary)] group-hover:bg-[var(--accent)] transition-colors">
+                </span>
+                <span>Quick Start</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#authentication"
+                class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-base-200/60 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-all group border-l-2 border-transparent hover:border-[var(--accent)]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--text-secondary)] group-hover:bg-[var(--accent)] transition-colors">
+                </span>
+                <span>Authentication</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#event-schema"
+                class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-base-200/60 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-all group border-l-2 border-transparent hover:border-[var(--accent)]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--text-secondary)] group-hover:bg-[var(--accent)] transition-colors">
+                </span>
+                <span>Event Schema</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#code-examples"
+                class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-base-200/60 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-all group border-l-2 border-transparent hover:border-[var(--accent)]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--text-secondary)] group-hover:bg-[var(--accent)] transition-colors">
+                </span>
+                <span>Code Examples</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#connectors"
+                class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-base-200/60 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-all group border-l-2 border-transparent hover:border-[var(--accent)]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--text-secondary)] group-hover:bg-[var(--accent)] transition-colors">
+                </span>
+                <span>Connectors</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#rules"
+                class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-base-200/60 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-all group border-l-2 border-transparent hover:border-[var(--accent)]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--text-secondary)] group-hover:bg-[var(--accent)] transition-colors">
+                </span>
+                <span>Creating Rules</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#rate-limiting"
+                class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-base-200/60 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-all group border-l-2 border-transparent hover:border-[var(--accent)]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--text-secondary)] group-hover:bg-[var(--accent)] transition-colors">
+                </span>
+                <span>Rate Limiting</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#response-format"
+                class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-base-200/60 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-all group border-l-2 border-transparent hover:border-[var(--accent)]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--text-secondary)] group-hover:bg-[var(--accent)] transition-colors">
+                </span>
+                <span>Response Format</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#best-practices"
+                class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-base-200/60 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-all group border-l-2 border-transparent hover:border-[var(--accent)]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--text-secondary)] group-hover:bg-[var(--accent)] transition-colors">
+                </span>
+                <span>Best Practices</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <%!-- MAIN CONTENT AREA --%>
+    <div class="flex-1 min-w-0" phx-hook="SyntaxHighlight" id="integration-content">
+      <%!-- Quick Start Section --%>
+      <section class="mb-16" id="quick-start">
+        <h2 class="text-2xl font-bold mb-6">
+          Quick Start
+        </h2>
+        <div class="prose prose-invert max-w-none">
+          <p class="text-[var(--text-secondary)] mb-4">
+            Get started with NotifyGate in three simple steps:
+          </p>
+          <ol class="text-[var(--text-secondary)] space-y-2 list-decimal list-inside">
+            <li>Configure notification channels (connectors) and routing rules</li>
+            <li>Create an Event API Key or Inbound Webhook</li>
+            <li>Send your first event via HTTP POST</li>
+          </ol>
+        </div>
+
+        <%!-- Video Tutorial --%>
+        <div class="mt-8">
+          <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+            </svg>
+            Video Tutorial
+          </h3>
+          <div
+            class="relative w-full overflow-hidden rounded-2xl border border-base-content/10"
+            style="padding-top: 56.25%;"
+          >
+            <iframe
+              class="absolute inset-0 w-full h-full"
+              src="https://www.youtube.com/embed/kL1GmCoXNAA"
+              title="NotifyGate Quick Start Tutorial"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            >
+            </iframe>
+          </div>
+        </div>
+      </section>
+
+      <%!-- Authentication Section --%>
+      <section class="mb-16" id="authentication">
+        <h2 class="text-2xl font-bold mb-6">
+          Authentication
+        </h2>
+
+        <div class="space-y-6">
+          <%!-- Event API Keys --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-xl font-bold mb-3">Event API Keys (Recommended)</h3>
+            <p class="text-[var(--text-secondary)] mb-4">
+              Event API Keys provide fine-grained access control with workspace and project scoping. Create API keys in the dashboard under <strong>Settings → API Keys</strong>.
+            </p>
+
+            <div class="space-y-4">
+              <div>
+                <p class="text-sm text-[var(--text-secondary)] mb-2">
+                  <strong>Endpoint:</strong>
+                </p>
+                <pre class="bg-base-300/60 rounded-lg p-4 text-sm overflow-x-auto border border-base-content/10"><code>POST https://notifygate.io/api/v1/events</code></pre>
+              </div>
+
+              <div>
+                <p class="text-sm text-[var(--text-secondary)] mb-2"><strong>Headers:</strong></p>
+                <pre class="bg-base-300/60 rounded-lg p-4 text-sm overflow-x-auto border border-base-content/10"><code phx-no-curly-interpolation>Authorization: Bearer YOUR_EVENT_API_KEY
+Content-Type: application/json</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <%!-- Inbound Webhooks --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-xl font-bold mb-3">Inbound Webhooks</h3>
+            <p class="text-[var(--text-secondary)] mb-4">
+              Inbound Webhooks provide unique URLs for receiving events from external systems. Perfect for integrating with third-party services that send webhook notifications.
+            </p>
+
+            <div class="space-y-4">
+              <div>
+                <p class="text-sm text-[var(--text-secondary)] mb-2">
+                  <strong>Endpoint:</strong>
+                </p>
+                <pre class="bg-base-300/60 rounded-lg p-4 text-sm overflow-x-auto border border-base-content/10"><code>POST https://notifygate.io/api/v1/webhooks/YOUR_WEBHOOK_TOKEN</code></pre>
+              </div>
+
+              <div>
+                <p class="text-sm text-[var(--text-secondary)] mb-2"><strong>Headers:</strong></p>
+                <pre class="bg-base-300/60 rounded-lg p-4 text-sm overflow-x-auto border border-base-content/10"><code>Content-Type: application/json</code></pre>
+              </div>
+
+              <p class="text-xs text-[var(--text-secondary)] italic">
+                Note: The webhook token is embedded in the URL, so no Authorization header is needed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <%!-- Event Schema Section --%>
+      <section class="mb-16" id="event-schema">
+        <h2 class="text-2xl font-bold mb-6">
+          Event Schema
+        </h2>
+
+        <div class="space-y-6">
+          <%!-- Required Fields --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-xl font-bold mb-4">Required Fields</h3>
+            <div class="space-y-4">
+              <div class="border-l-4 border-[var(--accent)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent)] font-mono text-sm font-bold">title</code>
+                  <span class="text-xs bg-[var(--accent)]/20 px-2 py-0.5 rounded">string</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-base mb-2">
+                  Event title or summary - the main message headline
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p><strong>Best practices:</strong></p>
+                  <ul class="list-disc list-inside ml-2 space-y-0.5">
+                    <li>Keep concise (50-100 characters recommended)</li>
+                    <li>Make it actionable and descriptive</li>
+                    <li>Include key context (e.g., "Payment Failed for Order #12345")</li>
+                  </ul>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">
+                      "Database Connection Pool Exhausted"
+                    </code>
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent)] font-mono text-sm font-bold">content</code>
+                  <span class="text-xs bg-[var(--accent)]/20 px-2 py-0.5 rounded">string</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-base mb-2">
+                  Event description or message body - detailed information
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p><strong>Best practices:</strong></p>
+                  <ul class="list-disc list-inside ml-2 space-y-0.5">
+                    <li>Provide enough context for immediate understanding</li>
+                    <li>Include relevant technical details (stack traces, error messages)</li>
+                    <li>Add actionable steps if applicable</li>
+                  </ul>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">
+                      "Connection timeout after 30s. Pool size: 10/10 active connections."
+                    </code>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <%!-- Routing & Filtering Fields --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-xl font-bold mb-4">Routing & Filtering Fields</h3>
+            <p class="text-base text-[var(--text-secondary)] mb-4">
+              These fields help route events to the right channels and people.
+            </p>
+
+            <div class="space-y-4">
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">level</code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">enum</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Severity level for filtering and routing
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>Values:</strong>
+                    <code>
+                      debug | info | notice | warn | error | critical | alert | emergency
+                    </code>
+                  </p>
+                  <p><strong>When to use:</strong></p>
+                  <ul class="list-disc list-inside ml-2 space-y-0.5">
+                    <li><code>debug/info</code> - Development and informational events</li>
+                    <li><code>notice/warn</code> - Important but non-critical events</li>
+                    <li><code>error</code> - Errors that need attention but aren't urgent</li>
+                    <li><code>critical/alert/emergency</code> - Immediate action required</li>
+                  </ul>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">"level": "error"</code>
+                    for failed API calls
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">priority</code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">enum</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Business priority level (separate from technical severity)
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p><strong>Values:</strong> <code>low | normal | high</code></p>
+                  <p>
+                    <strong>When to use:</strong>
+                    Set based on business impact, not technical severity. A
+                    <code>level: error</code>
+                    in a test environment might be <code>priority: low</code>.
+                  </p>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">"priority": "high"</code>
+                    for production payment failures
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">
+                    environment
+                  </code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">string</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Environment where the event occurred
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>Common values:</strong>
+                    <code>development | staging | production</code>
+                  </p>
+                  <p>
+                    <strong>Use for:</strong>
+                    Routing production errors to on-call, staging errors to dev team channels
+                  </p>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">"environment": "production"</code>
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">tags</code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">
+                    array[string]
+                  </span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Categorization labels for flexible filtering
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p><strong>Best practices:</strong></p>
+                  <ul class="list-disc list-inside ml-2 space-y-0.5">
+                    <li>Use consistent naming conventions (lowercase, hyphenated)</li>
+                    <li>Combine functional and technical tags</li>
+                    <li>Tag by team, feature area, and criticality</li>
+                  </ul>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">
+                      ["payment", "stripe", "revenue-critical"]
+                    </code>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <%!-- Organization Fields --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-xl font-bold mb-4">Organization & Context Fields</h3>
+            <p class="text-base text-[var(--text-secondary)] mb-4">
+              Structure your events by project, service, and component.
+            </p>
+
+            <div class="space-y-4">
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">project</code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">string</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Project or service identifier
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>Use for:</strong>
+                    Multi-project workspaces, microservices, or different applications
+                  </p>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">
+                      "payment-service" | "user-api" | "mobile-app"
+                    </code>
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">module</code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">string</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Module, component, or subsystem name
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>Use for:</strong> Pinpointing the specific component within a service
+                  </p>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">
+                      "StripePaymentProcessor" | "UserAuthController"
+                    </code>
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">type</code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">string</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Event type or category identifier
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>Common patterns:</strong>
+                    <code>error.payment | metric.response_time | alert.threshold</code>
+                  </p>
+                  <p>
+                    <strong>Use for:</strong>
+                    Structured event categorization and type-based routing
+                  </p>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">
+                      "error.authentication.token_expired"
+                    </code>
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">source</code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">string</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Origin of the event (hostname, service name, or identifier)
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>Use for:</strong>
+                    Identifying which server, container, or instance generated the event
+                  </p>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">
+                      "api-server-01" | "worker-pod-3a4f" | "lambda-us-east-1"
+                    </code>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <%!-- Deduplication & Correlation Fields --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-xl font-bold mb-4">Deduplication & Correlation Fields</h3>
+            <p class="text-base text-[var(--text-secondary)] mb-4">
+              Prevent duplicate alerts and track related events across systems.
+            </p>
+
+            <div class="space-y-4">
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">
+                    dedup_key
+                  </code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">string</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Unique identifier for preventing duplicate notifications
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>How it works:</strong>
+                    Events with the same dedup_key within a time window are treated as duplicates
+                  </p>
+                  <p><strong>Best practices:</strong></p>
+                  <ul class="list-disc list-inside ml-2 space-y-0.5">
+                    <li>
+                      Include event type + unique identifier:
+                      <code>payment_failed:order_12345</code>
+                    </li>
+                    <li>
+                      Use for recurring errors: <code>db_connection_error:pool_exhausted</code>
+                    </li>
+                    <li>
+                      Combine with timestamps for sliding windows:
+                      <code>disk_full:server01:2025-11-19</code>
+                    </li>
+                  </ul>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">"payment_timeout:order_67890"</code>
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">
+                    correlation_id
+                  </code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">string</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Link related events across different services or operations
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>Use for:</strong> Tracking business transactions across microservices
+                  </p>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">"order_67890"</code>
+                    - used by all services processing this order
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">trace_id</code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">string</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Distributed tracing identifier (OpenTelemetry compatible)
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>Use for:</strong>
+                    Correlating events with APM traces, distributed tracing systems
+                  </p>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">"4bf92f3577b34da6a3ce929d0e0e4736"</code>
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">span_id</code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">string</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Specific operation span within a distributed trace
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>Use with:</strong>
+                    trace_id to identify exact operation in distributed traces
+                  </p>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">"00f067aa0ba902b7"</code>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <%!-- Timing & Metadata Fields --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-xl font-bold mb-4">Timing & Additional Context Fields</h3>
+            <p class="text-base text-[var(--text-secondary)] mb-4">
+              Preserve accurate timing and add custom contextual data.
+            </p>
+
+            <div class="space-y-4">
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">
+                    occurred_at
+                  </code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">
+                    ISO8601 timestamp
+                  </span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  When the event actually occurred (not when it was sent)
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>Important:</strong>
+                    Always set this for batch processing, queued events, or offline scenarios
+                  </p>
+                  <p>
+                    <strong>Format:</strong> <code>2025-11-19T10:30:00Z</code>
+                    or <code>2025-11-19T10:30:00.123+08:00</code>
+                  </p>
+                  <p class="mt-2">
+                    <strong>Example:</strong>
+                    <code class="text-[var(--accent-2)]">
+                      "occurred_at": "2025-11-19T10:30:00Z"
+                    </code>
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">links</code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">
+                    array[object]
+                  </span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Related links for quick access to relevant resources
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p>
+                    <strong>Structure:</strong> Array of objects with title and url properties
+                  </p>
+                  <p>
+                    <strong>Use for:</strong> Dashboard links, runbooks, logs, monitoring graphs
+                  </p>
+                  <p class="mt-2"><strong>Example:</strong></p>
+                  <code class="text-[var(--accent-2)] text-xs block mt-1 whitespace-pre-wrap">
+                    "links": [
+                    &#123;"title": "View in Sentry", "url": "https://sentry.io/..."&#125;,
+                    &#123;"title": "Runbook", "url": "https://wiki.company.com/..."&#125;
+                    ]
+                  </code>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-[var(--accent-2)] pl-4">
+                <div class="flex items-start gap-3 mb-2">
+                  <code class="text-[var(--accent-2)] font-mono text-sm font-bold">metadata</code>
+                  <span class="text-xs bg-[var(--accent-2)]/20 px-2 py-0.5 rounded">object</span>
+                </div>
+                <p class="text-[var(--text-secondary)] text-sm mb-2">
+                  Custom key-value pairs for additional context
+                </p>
+                <div class="text-sm text-[var(--text-secondary)] space-y-1">
+                  <p><strong>Use for:</strong></p>
+                  <ul class="list-disc list-inside ml-2 space-y-0.5">
+                    <li>User/customer identifiers</li>
+                    <li>Transaction amounts, IDs, statuses</li>
+                    <li>System metrics (CPU, memory, response time)</li>
+                    <li>Error codes, stack traces</li>
+                    <li>Any domain-specific context</li>
+                  </ul>
+                  <p class="mt-2"><strong>Example:</strong></p>
+                  <code class="text-[var(--accent-2)] text-xs block mt-1 whitespace-pre-wrap">
+                    "metadata": &#123;
+                    "user_id": "usr_123",
+                    "order_id": "ord_67890",
+                    "amount": 99.99,
+                    "currency": "USD",
+                    "error_code": "INSUFFICIENT_FUNDS"
+                    &#125;
+                  </code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <%!-- Code Examples Section --%>
+      <section class="mb-16" id="code-examples">
+        <h2 class="text-2xl font-bold mb-6">
+          Code Examples
+        </h2>
+
+        <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+          <%!-- Tab Navigation with Copy Button --%>
+          <div class="flex items-center justify-between mb-6 border-b border-base-content/10">
+            <div class="flex gap-2 overflow-x-auto">
+              <button
+                class="code-tab px-4 py-2 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-2"
+                data-tab="curl"
+                onclick="switchCodeTab('curl')"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M3 3h18v2H3V3m0 4h18v2H3V7m0 4h18v2H3v-2m0 4h18v2H3v-2m0 4h18v2H3v-2z" />
+                </svg>
+                cURL
+              </button>
+              <button
+                class="code-tab px-4 py-2 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-2"
+                data-tab="javascript"
+                onclick="switchCodeTab('javascript')"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M3 3h18v18H3V3m4.73 15.04c.4.85 1.19 1.55 2.54 1.55 1.5 0 2.53-.8 2.53-2.55v-5.78h-1.7V17c0 .86-.35 1.08-.9 1.08-.58 0-.82-.4-1.09-.87l-1.38.83m5.98-.18c.5.98 1.51 1.73 3.09 1.73 1.6 0 2.8-.83 2.8-2.36 0-1.41-.81-2.04-2.25-2.66l-.42-.18c-.73-.31-1.04-.52-1.04-1.02 0-.41.31-.73.81-.73.48 0 .8.21 1.09.73l1.31-.87c-.55-.97-1.33-1.33-2.4-1.33-1.51 0-2.48.96-2.48 2.23 0 1.38.81 2.03 2.03 2.55l.42.18c.78.34 1.24.55 1.24 1.13 0 .48-.45.83-1.15.83-.83 0-1.31-.43-1.67-1.03l-1.38.8z" />
+                </svg>
+                JavaScript
+              </button>
+              <button
+                class="code-tab px-4 py-2 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-2"
+                data-tab="python"
+                onclick="switchCodeTab('python')"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M9.585 11.692h4.328s2.432.039 2.432-2.35V5.391S16.714 3 11.936 3C7.362 3 7.647 4.983 7.647 4.983l.006 2.055h4.363v.617H5.92s-2.927-.332-2.927 5.282c0 5.615 2.555 5.42 2.555 5.42h1.524v-2.141s-.083-2.554 2.513-2.554zm-.056-5.74a.784.784 0 1 1 0-1.57.784.784 0 0 1 0 1.57z" />
+                  <path d="M18.452 7.532h-1.524v2.141s.083 2.554-2.513 2.554h-4.328s-2.432-.04-2.432 2.35v3.951s-.369 2.391 4.409 2.391c4.573 0 4.288-1.983 4.288-1.983l-.006-2.054h-4.363v-.617h6.097s2.927.332 2.927-5.282c0-5.615-2.555-5.42-2.555-5.42zm-3.981 10.436a.784.784 0 1 1 0 1.57.784.784 0 0 1 0-1.57z" />
+                </svg>
+                Python
+              </button>
+              <button
+                class="code-tab px-4 py-2 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-2"
+                data-tab="elixir"
+                onclick="switchCodeTab('elixir')"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19.793 16.575c0 3.752-2.927 7.426-7.743 7.426-5.249 0-7.843-3.71-7.843-8.29 0-5.21 3.892-12.952 8-15.647a.397.397 0 0 1 .61.371 9.716 9.716 0 0 0 1.694 6.518c.522.795 1.092 1.478 1.763 2.352.94 1.227 1.637 1.906 2.644 3.842l.015.028a7.107 7.107 0 0 1 .86 3.4z" />
+                </svg>
+                Elixir
+              </button>
+              <button
+                class="code-tab px-4 py-2 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-2"
+                data-tab="golang"
+                onclick="switchCodeTab('golang')"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M1.811 10.231c-.047 0-.058-.023-.035-.059l.246-.315c.023-.035.081-.058.128-.058h4.172c.046 0 .058.035.035.07l-.199.303c-.023.036-.082.07-.117.07zM.047 11.306c-.047 0-.059-.023-.035-.058l.245-.316c.023-.035.082-.058.129-.058h5.328c.047 0 .07.035.058.07l-.093.28c-.012.047-.058.07-.105.07zm2.828 1.075c-.047 0-.059-.035-.035-.07l.163-.292c.023-.035.07-.07.117-.07h2.337c.047 0 .07.035.07.082l-.023.27c0 .047-.047.082-.082.082zm12.129-2.36c-.736.187-1.239.327-1.963.514-.176.046-.187.058-.34-.117-.174-.199-.303-.327-.548-.444-.737-.362-1.45-.257-2.115.175-.795.514-1.204 1.274-1.192 2.22.011.935.654 1.706 1.577 1.835.795.105 1.46-.175 1.987-.77.105-.13.198-.27.315-.434H10.47c-.245 0-.304-.152-.222-.35.152-.362.432-.97.596-1.274a.315.315 0 0 1 .292-.187h4.253c-.023.316-.023.631-.07.947a4.983 4.983 0 0 1-.958 2.29c-.841 1.11-1.94 1.8-3.33 1.986-1.145.152-2.209-.07-3.143-.77-.865-.655-1.356-1.52-1.484-2.595-.152-1.274.222-2.419.993-3.424.83-1.086 1.928-1.776 3.272-2.02 1.098-.2 2.15-.07 3.096.571.62.41 1.063.97 1.356 1.648.07.105.023.164-.117.2m3.868 6.461c-1.064-.024-2.034-.328-2.852-1.029a3.665 3.665 0 0 1-1.309-2.33c-.187-1.11-.047-2.174.645-3.125.582-.795 1.356-1.274 2.267-1.495.935-.223 1.846-.152 2.711.269.746.364 1.309.898 1.64 1.658.316.73.397 1.494.222 2.279-.224 1.075-.97 1.904-1.94 2.396-.958.48-1.946.527-3.384.377m2.116-3.396c-.011-.446-.093-.893-.337-1.262-.362-.55-.837-.785-1.461-.785-.883 0-1.556.434-1.893 1.169-.316.676-.27 1.354.058 2.01.408.818 1.262 1.028 2.003.611.602-.34.966-.818 1.145-1.461.07-.257.093-.514.082-.77.023-.023.023-.023.023-.023z" />
+                </svg>
+                Go
+              </button>
+              <button
+                class="code-tab px-4 py-2 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-2"
+                data-tab="ruby"
+                onclick="switchCodeTab('ruby')"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M20.156.083c3.033.525 3.893 2.598 3.829 4.77L24 4.822 22.635 22.71 4.89 23.926h.016C3.433 23.864.15 23.729 0 19.139l1.645-3 2.819 6.586.503 1.172 2.805-9.144-.03.007.016-.03 9.255 2.956-1.396-5.431-.99-3.9 8.82-.569-.615-.51L16.5 2.114 20.159.073l-.003.01zM0 19.089zM5.13 5.073c3.561-3.533 8.157-5.621 9.922-3.84 1.762 1.777-.105 6.105-3.673 9.636-3.563 3.532-8.103 5.734-9.864 3.957-1.766-1.777.045-6.217 3.612-9.75l.003-.003z" />
+                </svg>
+                Ruby
+              </button>
+            </div>
+
+            <%!-- Copy Button --%>
+            <button
+              id="copy-code-btn"
+              onclick="copyCodeToClipboard()"
+              class="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border border-base-content/10 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors whitespace-nowrap"
+              title="Copy code"
+            >
+              <svg
+                id="copy-icon"
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copy-text">Copy</span>
+            </button>
+          </div>
+
+          <%!-- Tab Content --%>
+          <div class="code-tab-content">
+            <%!-- cURL Tab --%>
+            <div class="tab-pane" id="tab-curl">
+              <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-bash" phx-no-curly-interpolation>curl -X POST https://notifygate.io/api/v1/events \
+  -H "Authorization: Bearer YOUR_EVENT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Payment Failed",
+    "content": "Transaction #12345 failed for customer@example.com",
+    "level": "error",
+    "project": "payment-service",
+    "environment": "production",
+    "tags": ["payment", "critical"],
+    "metadata": {
+      "transaction_id": "12345",
+      "customer_email": "customer@example.com",
+      "amount": 99.99
+    }
+  }'</code></pre>
+            </div>
+
+            <%!-- JavaScript Tab --%>
+            <div class="tab-pane hidden" id="tab-javascript">
+              <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-javascript" phx-no-curly-interpolation>const axios = require('axios');
+
+async function sendEvent() {
+  try {
+    const response = await axios.post(
+      'https://notifygate.io/api/v1/events',
+      {
+        title: 'Payment Failed',
+        content: 'Transaction #12345 failed for customer@example.com',
+        level: 'error',
+        project: 'payment-service',
+        environment: 'production',
+        tags: ['payment', 'critical'],
+        metadata: {
+          transaction_id: '12345',
+          customer_email: 'customer@example.com',
+          amount: 99.99
+        }
+      },
+      {
+        headers: {
+          'Authorization': 'Bearer YOUR_EVENT_API_KEY',
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+
+    console.log('Event sent:', response.data);
+  } catch (error) {
+    console.error('Failed to send event:', error.response?.data || error.message);
+  }
+}
+
+sendEvent();</code></pre>
+            </div>
+
+            <%!-- Python Tab --%>
+            <div class="tab-pane hidden" id="tab-python">
+              <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-python" phx-no-curly-interpolation>import requests
+import json
+
+def send_event():
+    url = "https://notifygate.io/api/v1/events"
+    headers = {
+        "Authorization": "Bearer YOUR_EVENT_API_KEY",
+        "Content-Type": "application/json"
+    }
+    payload = {
+        "title": "Payment Failed",
+        "content": "Transaction #12345 failed for customer@example.com",
+        "level": "error",
+        "project": "payment-service",
+        "environment": "production",
+        "tags": ["payment", "critical"],
+        "metadata": {
+            "transaction_id": "12345",
+            "customer_email": "customer@example.com",
+            "amount": 99.99
+        }
+    }
+
+    try:
+        response = requests.post(url, headers=headers, json=payload)
+        response.raise_for_status()
+        print("Event sent:", response.json())
+    except requests.exceptions.RequestException as e:
+        print(f"Failed to send event: {e}")
+
+send_event()</code></pre>
+            </div>
+
+            <%!-- Elixir Tab --%>
+            <div class="tab-pane hidden" id="tab-elixir">
+              <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-elixir" phx-no-curly-interpolation>defmodule NotifyGateClient do
+  def send_event do
+    url = "https://notifygate.io/api/v1/events"
+
+    headers = [
+      {"Authorization", "Bearer YOUR_EVENT_API_KEY"},
+      {"Content-Type", "application/json"}
+    ]
+
+    body = %{
+      title: "Payment Failed",
+      content: "Transaction #12345 failed for customer@example.com",
+      level: "error",
+      project: "payment-service",
+      environment: "production",
+      tags: ["payment", "critical"],
+      metadata: %{
+        transaction_id: "12345",
+        customer_email: "customer@example.com",
+        amount: 99.99
+      }
+    } |> Jason.encode!()
+
+    case Req.post(url, headers: headers, body: body) do
+      {:ok, %{status: 201, body: response}} ->
+        IO.puts("Event sent: #{inspect(response)}")
+        {:ok, response}
+
+      {:error, error} ->
+        IO.puts("Failed to send event: #{inspect(error)}")
+        {:error, error}
+    end
+  end
+end
+
+NotifyGateClient.send_event()</code></pre>
+            </div>
+
+            <%!-- Golang Tab --%>
+            <div class="tab-pane hidden" id="tab-golang">
+              <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-go" phx-no-curly-interpolation>package main
+
+import (
+    "bytes"
+    "encoding/json"
+    "fmt"
+    "net/http"
+)
+
+type Event struct {
+    Title       string                 `json:"title"`
+    Content     string                 `json:"content"`
+    Level       string                 `json:"level"`
+    Project     string                 `json:"project"`
+    Environment string                 `json:"environment"`
+    Tags        []string               `json:"tags"`
+    Metadata    map[string]interface{} `json:"metadata"`
+}
+
+func sendEvent() error {
+    url := "https://notifygate.io/api/v1/events"
+
+    event := Event{
+        Title:       "Payment Failed",
+        Content:     "Transaction #12345 failed for customer@example.com",
+        Level:       "error",
+        Project:     "payment-service",
+        Environment: "production",
+        Tags:        []string{"payment", "critical"},
+        Metadata: map[string]interface{}{
+            "transaction_id":   "12345",
+            "customer_email":   "customer@example.com",
+            "amount":          99.99,
+        },
+    }
+
+    jsonData, err := json.Marshal(event)
+    if err != nil {
+        return fmt.Errorf("failed to marshal event: %w", err)
+    }
+
+    req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+    if err != nil {
+        return fmt.Errorf("failed to create request: %w", err)
+    }
+
+    req.Header.Set("Authorization", "Bearer YOUR_EVENT_API_KEY")
+    req.Header.Set("Content-Type", "application/json")
+
+    client := &http.Client{}
+    resp, err := client.Do(req)
+    if err != nil {
+        return fmt.Errorf("failed to send request: %w", err)
+    }
+    defer resp.Body.Close()
+
+    if resp.StatusCode == http.StatusCreated {
+        fmt.Println("Event sent successfully")
+        return nil
+    }
+
+    return fmt.Errorf("unexpected status code: %d", resp.StatusCode)
+}
+
+func main() {
+    if err := sendEvent(); err != nil {
+        fmt.Printf("Error: %v\n", err)
+    }
+}</code></pre>
+            </div>
+
+            <%!-- Ruby Tab --%>
+            <div class="tab-pane hidden" id="tab-ruby">
+              <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-ruby" phx-no-curly-interpolation>require 'net/http'
+require 'json'
+require 'uri'
+
+def send_event
+  url = URI('https://notifygate.io/api/v1/events')
+
+  headers = {
+    'Authorization' => 'Bearer YOUR_EVENT_API_KEY',
+    'Content-Type' => 'application/json'
+  }
+
+  payload = {
+    title: 'Payment Failed',
+    content: 'Transaction #12345 failed for customer@example.com',
+    level: 'error',
+    project: 'payment-service',
+    environment: 'production',
+    tags: ['payment', 'critical'],
+    metadata: {
+      transaction_id: '12345',
+      customer_email: 'customer@example.com',
+      amount: 99.99
+    }
+  }
+
+  http = Net::HTTP.new(url.host, url.port)
+  http.use_ssl = true
+
+  request = Net::HTTP::Post.new(url, headers)
+  request.body = payload.to_json
+
+  begin
+    response = http.request(request)
+
+    if response.code == '201'
+      puts "Event sent: #{response.body}"
+    else
+      puts "Failed to send event: #{response.code} - #{response.body}"
+    end
+  rescue StandardError => e
+    puts "Failed to send event: #{e.message}"
+  end
+end
+
+send_event</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <%!-- Tab Switching and Copy Script --%>
+        <script>
+          let currentTab = 'curl';
+
+          function switchCodeTab(tabName) {
+            currentTab = tabName;
+
+            // Hide all tab panes
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+              pane.classList.add('hidden');
+            });
+
+            // Remove active state from all tabs
+            document.querySelectorAll('.code-tab').forEach(tab => {
+              tab.classList.remove('border-[var(--accent)]', 'text-[var(--accent)]');
+              tab.classList.add('border-transparent', 'text-[var(--text-secondary)]');
+            });
+
+            // Show selected tab pane
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            // Add active state to selected tab
+            const activeTab = document.querySelector('[data-tab="' + tabName + '"]');
+            activeTab.classList.add('border-[var(--accent)]', 'text-[var(--accent)]');
+            activeTab.classList.remove('border-transparent', 'text-[var(--text-secondary)]');
+
+            // Re-highlight code in the newly visible tab
+            if (window.hljs) {
+              document.querySelectorAll('#tab-' + tabName + ' pre code').forEach((block) => {
+                hljs.highlightElement(block);
+              });
+            }
+          }
+
+          function copyCodeToClipboard() {
+            // Get the active tab's code content
+            const activePane = document.getElementById('tab-' + currentTab);
+            const codeElement = activePane.querySelector('code');
+            const code = codeElement.textContent;
+
+            // Copy to clipboard
+            navigator.clipboard.writeText(code).then(() => {
+              // Update button to show success
+              const copyBtn = document.getElementById('copy-code-btn');
+              const copyIcon = document.getElementById('copy-icon');
+              const copyText = document.getElementById('copy-text');
+
+              // Change icon to checkmark
+              copyIcon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+              copyText.textContent = 'Copied!';
+              copyBtn.classList.add('text-[var(--accent)]', 'border-[var(--accent)]');
+
+              // Reset after 2 seconds
+              setTimeout(() => {
+                copyIcon.innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
+                copyText.textContent = 'Copy';
+                copyBtn.classList.remove('text-[var(--accent)]', 'border-[var(--accent)]');
+              }, 2000);
+            }).catch(err => {
+              console.error('Failed to copy code:', err);
+            });
+          }
+
+          // Initialize first tab as active
+          document.addEventListener('DOMContentLoaded', function() {
+            switchCodeTab('curl');
+          });
+        </script>
+      </section>
+
+      <%!-- Configuring Connectors Section --%>
+      <section class="mb-16" id="connectors">
+        <h2 class="text-2xl font-bold mb-6">
+          Configuring Connectors
+        </h2>
+
+        <p class="text-[var(--text-secondary)] mb-6">
+          Connectors define where your events are sent. NotifyGate supports multiple notification channels. Configure connectors in the dashboard under <strong>Connectors</strong>.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2">Slack</h4>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Send events to Slack channels using bot tokens
+            </p>
+          </div>
+
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2">Discord</h4>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Post events to Discord channels via webhooks
+            </p>
+          </div>
+
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2">Email</h4>
+            <p class="text-xs text-[var(--text-secondary)]">Send email notifications via SMTP</p>
+          </div>
+
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2">Webhook</h4>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Forward events to custom HTTP endpoints
+            </p>
+          </div>
+
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2">Feishu (Lark)</h4>
+            <p class="text-xs text-[var(--text-secondary)]">Send events to Feishu chat groups</p>
+          </div>
+
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2">Microsoft Teams</h4>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Send notifications to Teams channels via webhooks
+            </p>
+          </div>
+
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2">Telegram</h4>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Send messages to Telegram chats and channels
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <%!-- Creating Rules Section --%>
+      <section class="mb-16" id="rules">
+        <h2 class="text-2xl font-bold mb-6">
+          Creating Rules
+        </h2>
+
+        <p class="text-[var(--text-secondary)] mb-6">
+          Rules define how events are processed and routed. Each rule consists of conditions (match criteria) and actions (what to do when matched). Create rules in the dashboard under <strong>Rules</strong>.
+        </p>
+
+        <div class="space-y-6">
+          <%!-- Rule Structure --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-lg font-bold mb-4">Rule Structure</h3>
+
+            <div class="space-y-4">
+              <div>
+                <h4 class="text-sm font-semibold mb-2">Match Conditions</h4>
+                <p class="text-xs text-[var(--text-secondary)] mb-2">
+                  Define when a rule should trigger:
+                </p>
+                <ul class="text-xs text-[var(--text-secondary)] space-y-1 list-disc list-inside ml-4">
+                  <li>
+                    <code class="text-[var(--accent-2)]">level</code>
+                    - Filter by severity level (e.g., ["error", "critical"])
+                  </li>
+                  <li>
+                    <code class="text-[var(--accent-2)]">tags_any</code> - Match any of these tags
+                  </li>
+                  <li>
+                    <code class="text-[var(--accent-2)]">tags_all</code> - Match all of these tags
+                  </li>
+                  <li>
+                    <code class="text-[var(--accent-2)]">event_type</code> - Filter by event type
+                  </li>
+                  <li>
+                    <code class="text-[var(--accent-2)]">environment</code>
+                    - Filter by environment (e.g., ["production"])
+                  </li>
+                  <li>
+                    <code class="text-[var(--accent-2)]">metadata_match</code>
+                    - Match metadata key-value pairs
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 class="text-sm font-semibold mb-2">Actions (5 Types)</h4>
+                <div class="space-y-2">
+                  <div class="flex items-start gap-2">
+                    <span class="text-[var(--accent)] font-bold">1.</span>
+                    <div>
+                      <strong class="text-xs">Route</strong>
+                      <p class="text-xs text-[var(--text-secondary)]">
+                        Send events to specific connectors (Slack, Discord, Email, etc.)
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <span class="text-[var(--accent)] font-bold">2.</span>
+                    <div>
+                      <strong class="text-xs">Throttle</strong>
+                      <p class="text-xs text-[var(--text-secondary)]">
+                        Limit event frequency based on a key (prevent spam)
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <span class="text-[var(--accent)] font-bold">3.</span>
+                    <div>
+                      <strong class="text-xs">Mute</strong>
+                      <p class="text-xs text-[var(--text-secondary)]">
+                        Silence events during maintenance windows
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <span class="text-[var(--accent)] font-bold">4.</span>
+                    <div>
+                      <strong class="text-xs">Escalate</strong>
+                      <p class="text-xs text-[var(--text-secondary)]">
+                        Escalate unresolved events after a delay
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <span class="text-[var(--accent)] font-bold">5.</span>
+                    <div>
+                      <strong class="text-xs">Transform</strong>
+                      <p class="text-xs text-[var(--text-secondary)]">
+                        Modify event properties (change level, add tags)
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <%!-- Example Rules --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-lg font-bold mb-4">Example: Route Production Errors to PagerDuty</h3>
+            <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-json" phx-no-curly-interpolation>{
+  "name": "Production Errors to PagerDuty",
+  "priority": 10,
+  "match": {
+    "level": ["error", "critical"],
+    "environment": ["production"]
+  },
+  "actions": [
+    {
+      "type": "route",
+      "channels": [
+        {"connector_id": "pagerduty-connector-id"},
+        {"connector_id": "slack-ops-channel-id"}
+      ]
+    }
+  ]
+}</code></pre>
+          </div>
+
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-lg font-bold mb-4">Example: Throttle Payment Events</h3>
+            <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-json" phx-no-curly-interpolation>{
+  "name": "Throttle Payment Alerts",
+  "priority": 20,
+  "match": {
+    "tags_any": ["payment"]
+  },
+  "actions": [
+    {
+      "type": "throttle",
+      "key": "event_type",
+      "window_seconds": 300,
+      "burst": 3
+    },
+    {
+      "type": "route",
+      "channels": [{"connector_id": "slack-payments-id"}]
+    }
+  ]
+}</code></pre>
+          </div>
+
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-lg font-bold mb-4">Example: Escalate Critical Events</h3>
+            <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-json" phx-no-curly-interpolation>{
+  "name": "Escalate Critical Database Errors",
+  "priority": 5,
+  "match": {
+    "level": ["critical"],
+    "tags_any": ["database"]
+  },
+  "actions": [
+    {
+      "type": "route",
+      "channels": [{"connector_id": "slack-oncall-id"}]
+    },
+    {
+      "type": "escalate",
+      "after_seconds": 900,
+      "to": [{"connector_id": "pagerduty-id"}]
+    }
+  ]
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <%!-- Rate Limiting Section --%>
+      <section class="mb-16" id="rate-limiting">
+        <h2 class="text-2xl font-bold mb-6">
+          Rate Limiting
+        </h2>
+
+        <p class="text-[var(--text-secondary)] mb-6">
+          To ensure fair usage and system stability, NotifyGate enforces rate limits on API endpoints. Rate limits are applied per IP address.
+        </p>
+
+        <div class="space-y-6">
+          <%!-- Event Ingestion Rate Limits --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-xl font-bold mb-4">Event Ingestion API</h3>
+
+            <div class="space-y-4">
+              <div class="flex items-start gap-4">
+                <div class="flex-shrink-0 w-24 text-sm font-semibold text-[var(--accent)]">
+                  Endpoint:
+                </div>
+                <div class="flex-1">
+                  <code class="text-sm bg-base-300/60 px-2 py-1 rounded">
+                    POST /api/v1/events
+                  </code>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-4">
+                <div class="flex-shrink-0 w-24 text-sm font-semibold text-[var(--accent)]">
+                  Limit:
+                </div>
+                <div class="flex-1">
+                  <p class="text-sm">
+                    <strong class="text-[var(--accent-2)]">100 requests per 10 seconds</strong>
+                    (per IP address)
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-4">
+                <div class="flex-shrink-0 w-24 text-sm font-semibold text-[var(--accent)]">
+                  Window:
+                </div>
+                <div class="flex-1">
+                  <p class="text-sm text-[var(--text-secondary)]">
+                    Fixed 10-second window - resets every 10 seconds
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <%!-- Rate Limit Response --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-xl font-bold mb-4">When Rate Limit is Exceeded</h3>
+
+            <p class="text-sm text-[var(--text-secondary)] mb-4">
+              If you exceed the rate limit, the API returns a
+              <code class="text-[var(--accent)]">429 Too Many Requests</code>
+              response:
+            </p>
+
+            <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-json" phx-no-curly-interpolation>{
+  "error": "Too Many Requests",
+  "message": "Rate limit exceeded. Maximum 100 requests per 10000ms.",
+  "retry_after": 3500
+}</code></pre>
+
+            <div class="mt-4 p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
+              <div class="flex items-start gap-3">
+                <svg
+                  class="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
+                </svg>
+                <div class="text-sm text-amber-200">
+                  <p class="font-semibold mb-1">retry_after value</p>
+                  <p>
+                    The <code class="text-amber-100">retry_after</code>
+                    field indicates the number of <strong>milliseconds</strong>
+                    you should wait before making another request. In this example, wait 3.5 seconds (3500ms) before retrying.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <%!-- Best Practices for Rate Limiting --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-xl font-bold mb-4">Rate Limiting Best Practices</h3>
+
+            <div class="space-y-3">
+              <div class="flex items-start gap-3">
+                <svg
+                  class="w-5 h-5 text-[var(--accent)] flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <polyline points="20 6 9 17 4 12" stroke-width="2" />
+                </svg>
+                <div>
+                  <p class="text-sm font-semibold mb-1">Implement Exponential Backoff</p>
+                  <p class="text-xs text-[var(--text-secondary)]">
+                    When you receive a 429 response, wait for the <code>retry_after</code>
+                    duration before retrying. Consider implementing exponential backoff for subsequent failures.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <svg
+                  class="w-5 h-5 text-[var(--accent)] flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <polyline points="20 6 9 17 4 12" stroke-width="2" />
+                </svg>
+                <div>
+                  <p class="text-sm font-semibold mb-1">Batch Events When Possible</p>
+                  <p class="text-xs text-[var(--text-secondary)]">
+                    If you're generating many events rapidly, consider batching them locally and sending in controlled intervals to stay within rate limits.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <svg
+                  class="w-5 h-5 text-[var(--accent)] flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <polyline points="20 6 9 17 4 12" stroke-width="2" />
+                </svg>
+                <div>
+                  <p class="text-sm font-semibold mb-1">Monitor Your Usage</p>
+                  <p class="text-xs text-[var(--text-secondary)]">
+                    Track your API usage patterns and adjust your application's event generation logic if you frequently hit rate limits.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <svg
+                  class="w-5 h-5 text-[var(--accent)] flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <polyline points="20 6 9 17 4 12" stroke-width="2" />
+                </svg>
+                <div>
+                  <p class="text-sm font-semibold mb-1">Use Deduplication</p>
+                  <p class="text-xs text-[var(--text-secondary)]">
+                    Set appropriate <code>dedup_key</code>
+                    values to prevent sending duplicate events, which helps reduce your API call volume.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <%!-- Example: Handling Rate Limits --%>
+          <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+            <h3 class="text-xl font-bold mb-4">Example: Handling Rate Limits in Code</h3>
+
+            <div class="mb-3">
+              <p class="text-sm text-[var(--text-secondary)]">
+                Python example with retry logic:
+              </p>
+            </div>
+
+            <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-python" phx-no-curly-interpolation>import requests
+import time
+
+def send_event_with_retry(payload, max_retries=3):
+    url = "https://notifygate.io/api/v1/events"
+    headers = {
+        "Authorization": "Bearer YOUR_EVENT_API_KEY",
+        "Content-Type": "application/json"
+    }
+
+    for attempt in range(max_retries):
+        try:
+            response = requests.post(url, headers=headers, json=payload)
+
+            if response.status_code == 201:
+                print("Event sent successfully")
+                return response.json()
+
+            elif response.status_code == 429:
+                # Rate limit exceeded
+                data = response.json()
+                retry_after_ms = data.get("retry_after", 10000)
+                retry_after_sec = retry_after_ms / 1000
+
+                print(f"Rate limited. Waiting {retry_after_sec}s before retry...")
+                time.sleep(retry_after_sec)
+                continue
+
+            else:
+                print(f"Error: {response.status_code} - {response.text}")
+                return None
+
+        except requests.exceptions.RequestException as e:
+            print(f"Request failed: {e}")
+            if attempt &lt; max_retries - 1:
+                time.sleep(2 ** attempt)  # Exponential backoff
+                continue
+            return None
+
+    print("Max retries exceeded")
+    return None</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <%!-- Response Format Section --%>
+      <section class="mb-16" id="response-format">
+        <h2 class="text-2xl font-bold mb-6">
+          API Response Format
+        </h2>
+
+        <div class="card rounded-2xl p-6 bg-base-200/40 border border-base-content/10">
+          <h3 class="text-lg font-bold mb-4">Success Response (201 Created)</h3>
+          <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-json" phx-no-curly-interpolation>{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "pending",
+  "received_at": "2025-11-19T12:34:56.789Z",
+  "dedup_applied": false
+}</code></pre>
+        </div>
+
+        <div class="card rounded-2xl p-6 mt-4 bg-base-200/40 border border-base-content/10">
+          <h3 class="text-lg font-bold mb-4">Error Response (422 Unprocessable Entity)</h3>
+          <pre class="bg-base-300/60 rounded-lg p-4 text-xs overflow-x-auto border border-base-content/10"><code class="language-json" phx-no-curly-interpolation>{
+  "error": "Failed to create event",
+  "details": [
+    {
+      "field": "title",
+      "message": "is required"
+    }
+  ]
+}</code></pre>
+        </div>
+      </section>
+
+      <%!-- Best Practices Section --%>
+      <section class="mb-16" id="best-practices">
+        <h2 class="text-2xl font-bold mb-6">
+          Best Practices
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Use Deduplication Keys
+            </h4>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Prevent duplicate alerts by setting unique <code>dedup_key</code>
+              values for similar events
+            </p>
+          </div>
+
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              Include Timestamps
+            </h4>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Always set <code>occurred_at</code>
+              to preserve exact event timing, especially for batch processing
+            </p>
+          </div>
+
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+              Tag Appropriately
+            </h4>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Use tags to categorize events for easier filtering and routing (e.g., "payment", "critical", "security")
+            </p>
+          </div>
+
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+              </svg>
+              Set Appropriate Levels
+            </h4>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Use correct severity levels (debug, info, warn, error, critical) to ensure proper routing
+            </p>
+          </div>
+
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="2" y="7" width="20" height="14" rx="2" />
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+              </svg>
+              Structure Metadata
+            </h4>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Store contextual data in <code>metadata</code>
+              for debugging and analytics (IDs, amounts, user info)
+            </p>
+          </div>
+
+          <div class="card rounded-xl p-4 bg-base-200/40 border border-base-content/10">
+            <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M18 20V10M12 20V4M6 20v-6" />
+              </svg>
+              Throttle Wisely
+            </h4>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Configure throttle rules to prevent alert fatigue while ensuring critical events always get through
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <%!-- Getting Help Section --%>
+      <section class="mb-16">
+        <div class="card rounded-2xl p-8 text-center bg-base-200/40 border border-base-content/10">
+          <h2 class="text-2xl font-bold mb-3">Need Help?</h2>
+          <p class="text-[var(--text-secondary)] mb-6 max-w-2xl mx-auto">
+            If you have questions or need assistance integrating NotifyGate, we're here to help.
+          </p>
+          <div class="flex flex-wrap justify-center gap-4">
+            <a
+              href="/dashboard"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-lg btn-gradient text-[#0d1220] font-semibold glow"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+              </svg>
+              Go to Dashboard
+            </a>
+            <a
+              href="/"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-base-content/10 hover:border-base-content/25"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              </svg>
+              Back to Home
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<Layouts.public_footer />
